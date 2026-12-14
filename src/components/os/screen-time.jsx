@@ -1,125 +1,94 @@
 import Image from "next/image";
 
-// Minutes per hour, midnight → 11 PM: [development, browsing/social].
-const HOURS = [
-  [24, 12],
-  [8, 4],
-  [0, 0],
-  [0, 0],
-  [0, 0],
-  [0, 2],
-  [4, 6],
-  [10, 8],
-  [30, 6],
-  [48, 10],
-  [56, 14],
-  [44, 10],
-  [52, 16],
-  [58, 8],
-  [50, 12],
-  [60, 10],
-  [46, 14],
-  [20, 18],
-  [8, 22],
-  [36, 12],
-  [54, 16],
-  [58, 20],
-  [30, 14],
-  [6, 4],
+/**
+ * A Digital Wellbeing-style widget: today's screen time as a donut, one arc
+ * per app, the legend beside it. The front face of the phone widget.
+ */
+const APPS = [
+  { name: "Claude", minutes: 253, color: "#a8c7fa", src: "/icons/claude.png" },
+  { name: "VS Code", minutes: 182, color: "#7fd1ae", src: "/icons/vscode.png" },
+  { name: "Chrome", minutes: 141, color: "#ffb68b", src: "/icons/chrome.png" },
+  { name: "Terminal", minutes: 72, color: "#d0bcff", src: "/icons/terminal.png" },
+  { name: "Other", minutes: 50, color: "#5d6270" },
 ];
 
-const TOP_APPS = [
-  { name: "Claude", time: "4h 13m", src: "/icons/claude.png" },
-  { name: "VS Code", time: "3h 02m", src: "/icons/vscode.png" },
-  { name: "Chrome", time: "2h 21m", src: "/icons/chrome.png" },
-  { name: "Terminal", time: "1h 12m", src: "/icons/terminal.png" },
-];
+const TOTAL = APPS.reduce((sum, app) => sum + app.minutes, 0);
 
-/** The Screen Time content — the front face of the phone widget. */
+const duration = (minutes) => {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h ? `${h} hr ${m} min` : `${m} min`;
+};
+
 export function ScreenTimeCard() {
   return (
-    <div className="flex h-full flex-col">
-      <div className="p-4 pb-2.5">
-        <div className="flex items-baseline gap-2">
-          <p className="text-[27px] font-bold tracking-[-0.02em]">11h 38m</p>
-          <p className="text-cap1 text-ink-2">Today</p>
-        </div>
+    <div className="flex h-full flex-col p-5">
+      <p className="text-subhead font-medium text-ink-2">Screen time today</p>
 
-        <div className="relative mt-2.5 h-[72px]">
-          <div className="absolute inset-x-0 top-0 border-t border-white/10" />
-          <div className="absolute inset-x-0 top-1/2 border-t border-white/10" />
-          <span className="absolute -top-1.5 right-0 text-[9px] text-ink-2">
-            2h
-          </span>
-          <span className="absolute right-0 top-[calc(50%-0.7rem)] text-[9px] text-ink-2">
-            1h
-          </span>
-          <div className="flex h-full items-end gap-[3px] pr-5">
-            {HOURS.map(([dev, browse], hour) => (
-              <div
-                key={hour}
-                className="flex h-full flex-1 flex-col justify-end"
-              >
-                <div
-                  className="w-full rounded-t-[2px] bg-[#ff9f0a]"
-                  style={{ height: `${(browse / 120) * 100}%` }}
+      <div className="mt-3 flex min-h-0 flex-1 items-center gap-5">
+        <Donut />
+        <ul className="min-w-0 flex-1 space-y-2.5">
+          {APPS.filter((app) => app.src).map((app) => (
+            <li key={app.name} className="flex items-center gap-2.5">
+              <span className="relative shrink-0">
+                <Image
+                  src={app.src}
+                  alt=""
+                  width={64}
+                  height={64}
+                  className="size-7 select-none rounded-full"
                 />
-                <div
-                  className="w-full rounded-b-[1px] bg-[#0a84ff]"
-                  style={{ height: `${(dev / 120) * 100}%` }}
+                <span
+                  aria-hidden
+                  className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-surface"
+                  style={{ background: app.color }}
                 />
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="mt-1 flex justify-between pr-5 text-[9px] text-ink-2">
-          <span>12 AM</span>
-          <span>6 AM</span>
-          <span>12 PM</span>
-          <span>6 PM</span>
-        </div>
-
-        <div className="mt-2.5 flex gap-5">
-          <Legend color="bg-[#0a84ff]" label="Development" value="8h 24m" />
-          <Legend
-            color="bg-[#ff9f0a]"
-            label="Browsing & Social"
-            value="3h 14m"
-          />
-        </div>
-      </div>
-
-      <div className="mt-auto grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-white/[0.08] bg-white/[0.03] p-4 pt-3">
-        {TOP_APPS.map(({ name, time, src }) => (
-          <div key={name} className="flex items-center gap-2.5">
-            <Image
-              src={src}
-              alt=""
-              width={96}
-              height={96}
-              className="size-9 shrink-0 select-none"
-            />
-            <span className="min-w-0 leading-tight">
-              <span className="block truncate text-foot font-medium">
-                {name}
               </span>
-              <span className="block text-cap1 text-ink-2">{time}</span>
-            </span>
-          </div>
-        ))}
+              <span className="min-w-0 leading-tight">
+                <span className="block truncate text-subhead font-medium">{app.name}</span>
+                <span className="block text-cap1 text-ink-2">{duration(app.minutes)}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
 }
 
-function Legend({ color, label, value }) {
+function Donut() {
+  const r = 46;
+  const circumference = 2 * Math.PI * r;
+  const gap = 5;
+  let offset = 0;
+
   return (
-    <p className="leading-tight">
-      <span className="flex items-center gap-1.5 text-cap1 font-medium">
-        <span className={`size-2 rounded-full ${color}`} />
-        {label}
+    <div className="relative size-[132px] shrink-0">
+      <svg viewBox="0 0 120 120" className="size-full -rotate-90">
+        {APPS.map((app) => {
+          const length = (app.minutes / TOTAL) * circumference;
+          const arc = (
+            <circle
+              key={app.name}
+              cx="60"
+              cy="60"
+              r={r}
+              fill="none"
+              stroke={app.color}
+              strokeWidth="13"
+              strokeLinecap="round"
+              strokeDasharray={`${Math.max(0, length - gap - 13)} ${circumference}`}
+              strokeDashoffset={-offset - (gap + 13) / 2}
+            />
+          );
+          offset += length;
+          return arc;
+        })}
+      </svg>
+      <span className="absolute inset-0 flex flex-col items-center justify-center leading-none">
+        <span className="text-[26px] font-medium">{Math.floor(TOTAL / 60)}h</span>
+        <span className="mt-1 text-cap1 text-ink-2">{TOTAL % 60} min</span>
       </span>
-      <span className="mt-0.5 block text-foot font-semibold">{value}</span>
-    </p>
+    </div>
   );
 }

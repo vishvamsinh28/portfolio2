@@ -17,7 +17,7 @@ export default function ExperiencePage() {
       subtitle="Internships, mentorships and the open-source work in between."
       className="mx-auto max-w-3xl"
     >
-      {/* The Mac opens the Calendar app fullscreen instead. */}
+      {/* The desktop opens the Experience window instead. */}
       <ExperienceApp />
 
       <div className="lg:hidden">
@@ -60,14 +60,12 @@ export default function ExperiencePage() {
       */}
 
       <section className="rise mt-9 lg:hidden [animation-delay:460ms]">
-        <h2 className="font-mono text-cap2 uppercase tracking-[0.14em] text-ink-2 lg:text-white/80 lg:[text-shadow:0_1px_6px_rgba(0,25,70,.4)]">
-          Stack
-        </h2>
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <h2 className="text-subhead font-medium text-tint">Stack</h2>
+        <div className="mt-3 flex flex-wrap gap-2">
           {DATA.skills.map((skill) => (
             <span
               key={skill}
-              className="rounded-full border border-line bg-white/[0.06] px-3 py-1.5 text-foot font-medium text-ink/80"
+              className="rounded-lg border border-[#8e9099]/60 px-3 py-1.5 text-subhead font-medium text-ink"
             >
               {skill}
             </span>

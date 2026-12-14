@@ -8,7 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { isLive, primaryLink, ZOOM_RIGHT } from "./store-utils";
 
-/** The Mac store's full-window project story. */
+/** The store window's full-window project story. */
 export function StoreStory({ project, color, onClose }) {
   const live = isLive(project);
   const href = primaryLink(project);
@@ -19,7 +19,7 @@ export function StoreStory({ project, color, onClose }) {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.98 }}
       transition={{ duration: 0.2 }}
-      className="absolute inset-0 z-20 flex bg-[#101012]"
+      className="absolute inset-0 z-20 flex bg-[#202020]"
     >
       <div className="relative w-[46%] shrink-0 overflow-hidden">
         <Image
@@ -41,15 +41,13 @@ export function StoreStory({ project, color, onClose }) {
         />
 
         <div className="absolute left-10 top-16 max-w-[400px]">
-          <p className="text-foot font-semibold uppercase tracking-[0.08em] text-white/75">
-            Apps we love
-          </p>
-          <h2 className="mt-2.5 text-[38px] font-bold leading-[1.1] tracking-[-0.02em] text-white">
+          <p className="text-foot font-semibold text-white/80">Featured</p>
+          <h2 className="mt-2.5 text-[34px] font-semibold leading-[1.15] text-white">
             {project.tagline}
           </h2>
         </div>
 
-        <div className="absolute inset-x-8 bottom-8 flex items-center gap-3.5 rounded-2xl bg-black/25 p-4 shadow-[inset_0_0_0_.5px_rgba(255,255,255,.12)] backdrop-blur-xl">
+        <div className="absolute inset-x-8 bottom-8 flex items-center gap-3.5 rounded-lg bg-black/30 p-4 shadow-[inset_0_0_0_.5px_rgba(255,255,255,.12)] backdrop-blur-xl">
           <ProjectIcon
             project={project}
             color={color}
@@ -67,7 +65,7 @@ export function StoreStory({ project, color, onClose }) {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="shrink-0 rounded-full bg-white px-5 py-1.5 text-subhead font-bold text-tint transition-transform hover:scale-[1.04]"
+            className="shrink-0 rounded-[4px] bg-tint px-5 py-1.5 text-[13px] font-semibold text-on-tint transition-opacity hover:opacity-90"
           >
             {live ? "Get" : "Code"}
           </Link>
@@ -96,7 +94,7 @@ export function StoreStory({ project, color, onClose }) {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-tint px-4 py-2 text-[13px] font-medium text-white transition-transform hover:scale-[1.03]"
+                  className="inline-flex items-center gap-2 rounded-[4px] bg-tint px-4 py-1.5 text-[13px] font-semibold text-on-tint transition-opacity hover:opacity-90"
                 >
                   <Icon className="size-3.5" />
                   {type === "github" ? "Source" : "Live site"}
@@ -111,7 +109,7 @@ export function StoreStory({ project, color, onClose }) {
         type="button"
         onClick={onClose}
         aria-label="Close story"
-        className="absolute right-5 top-5 z-10 flex size-10 items-center justify-center rounded-full bg-[#28282b]/90 text-white backdrop-blur-xl transition-colors hover:bg-[#38383c]"
+        className="absolute right-4 top-4 z-10 flex size-9 items-center justify-center rounded-[4px] bg-[#2b2b2b]/90 text-white backdrop-blur-xl transition-colors hover:bg-[#3a3a3a]"
       >
         <svg
           viewBox="0 0 14 14"

@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { useRef, useState } from "react";
 
-/* Apple Calendar's dark-mode event palette, one per role. */
-const EVENT_COLORS = ["#30d158", "#0a84ff", "#ff9f0a", "#bf5af2"];
+/* Tonal event colours, one per role — readable on Material and Mica. */
+const EVENT_COLORS = ["#7fd1ae", "#7cb7ff", "#ffb68b", "#d0bcff"];
 
 /* The visible span: Jan 2023 → Dec 2026, with "now" at Dec 2026. */
 const DOMAIN_START = 2023 * 12;
@@ -24,7 +24,7 @@ const pct = (value) => `${((value - DOMAIN_START) / DOMAIN_MONTHS) * 100}%`;
 const span = (from, to) => `${((to - from + 1) / DOMAIN_MONTHS) * 100}%`;
 
 /**
- * The Experience app, in Apple Calendar's idiom: a year-grid timeline where
+ * The Experience app, in a calendar's idiom: a year-grid timeline where
  * each role is an event bar, the red line is now, and selecting an event
  * unfolds it in the list below — month view and list view, career edition.
  */
@@ -60,12 +60,12 @@ function Timeline({ openIndex, onSelect }) {
   return (
     <section
       aria-label="Career timeline"
-      className="overflow-hidden rounded-2xl bg-[#1c1c1e] p-4 shadow-[inset_0_0_0_.5px_rgba(255,255,255,.08)]"
+      className="card overflow-hidden p-4"
     >
       <div className="flex items-baseline justify-between">
         <p className="text-headline">2023 – 2026</p>
-        <p className="flex items-center gap-1.5 text-cap1 font-semibold text-[#ff453a]">
-          <span className="size-1.5 rounded-full bg-[#ff453a]" />
+        <p className="flex items-center gap-1.5 text-cap1 font-semibold text-[#f2b8b5]">
+          <span className="size-1.5 rounded-full bg-[#f2b8b5]" />
           Dec 2026
         </p>
       </div>
@@ -98,9 +98,9 @@ function Timeline({ openIndex, onSelect }) {
         <span
           aria-hidden
           style={{ left: pct(NOW + 0.5) }}
-          className="absolute inset-y-0 z-10 w-px bg-[#ff453a]"
+          className="absolute inset-y-0 z-10 w-px bg-[#f2b8b5]"
         >
-          <span className="absolute -left-[3px] -top-[3px] size-[7px] rounded-full bg-[#ff453a]" />
+          <span className="absolute -left-[3px] -top-[3px] size-[7px] rounded-full bg-[#f2b8b5]" />
         </span>
 
         <div className="space-y-2 py-2">
@@ -159,7 +159,7 @@ function Timeline({ openIndex, onSelect }) {
 
 function EventList({ openIndex, onSelect, rowRefs }) {
   return (
-    <ul className="mt-4 overflow-hidden rounded-2xl bg-[#1c1c1e] shadow-[inset_0_0_0_.5px_rgba(255,255,255,.08)]">
+    <ul className="card mt-4 overflow-hidden">
       {DATA.work.map((work, index) => {
         const open = openIndex === index;
         const color = EVENT_COLORS[index % EVENT_COLORS.length];
@@ -232,7 +232,7 @@ function EventList({ openIndex, onSelect, rowRefs }) {
                       href={work.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-3.5 inline-flex items-center gap-1.5 rounded-full bg-tint px-4 py-2 text-foot font-semibold text-white transition-transform hover:scale-[1.03] active:scale-95"
+                      className="mt-3.5 inline-flex items-center gap-1.5 rounded-control bg-tint px-4 py-2 text-foot font-semibold text-on-tint transition-opacity hover:opacity-90 active:opacity-80"
                     >
                       Visit site
                       <svg viewBox="0 0 14 14" className="size-3 fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

@@ -9,7 +9,7 @@ export const metadata = {
 };
 
 export default async function BlogsPage() {
-  // The Mac's Notes app shows articles in place, so every post ships with
+  // The desktop Blogs window shows articles in place, so every post ships with
   // its rendered body; the phone grid only reads the metadata.
   const posts = (await Promise.all(getPostSlugs().map(getPost))).sort(
     (a, b) => new Date(b.metadata.publishedAt) - new Date(a.metadata.publishedAt),

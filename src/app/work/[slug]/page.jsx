@@ -1,5 +1,5 @@
 import { ProjectIcon } from "@/components/apps/project-icon";
-import { MacAppStore } from "@/components/apps/projects-board";
+import { StoreWindow } from "@/components/apps/projects-board";
 import { Icons } from "@/components/icons";
 import { DATA } from "@/data/resume";
 import { tileColor } from "@/lib/project-colors";
@@ -45,8 +45,8 @@ export default function WorkPage({ params }) {
 
   return (
     <div className="mx-auto w-full max-w-5xl">
-      {/* The Mac opens the App Store with this project's story instead. */}
-      <MacAppStore projects={DATA.projects} initialSlug={project.slug} />
+      {/* The desktop opens the store window with this story instead. */}
+      <StoreWindow projects={DATA.projects} initialSlug={project.slug} />
 
       <div className="gap-8 lg:hidden">
         {/* The story: artwork, title band, app row — flush to the top on phones. */}
@@ -84,10 +84,10 @@ export default function WorkPage({ params }) {
 
           {/* title band */}
           <div className="px-5 py-5" style={{ background: color }}>
-            <p className="text-foot font-bold uppercase tracking-wide text-white/80">
+            <p className="text-foot font-medium text-white/80">
               {project.category}
             </p>
-            <h1 className="mt-1 text-[30px] font-bold leading-[36px] tracking-[-0.02em] text-white">
+            <h1 className="mt-1 text-[30px] font-medium leading-[36px] text-white">
               {project.tagline}
             </h1>
           </div>
@@ -117,7 +117,7 @@ export default function WorkPage({ params }) {
                 rel="noopener noreferrer"
                 className="block rounded-full bg-white/[0.25] px-5 py-1.5 text-foot font-bold text-white backdrop-blur transition-transform hover:scale-[1.04] active:scale-95"
               >
-                {site ? "OPEN" : "CODE"}
+                {site ? "Open" : "Code"}
               </a>
               <span className="mt-1 block text-[9px] text-white/65">
                 Open source
@@ -135,14 +135,14 @@ export default function WorkPage({ params }) {
             {project.description}
           </p>
 
-          <h2 className="mt-8 text-cap1 font-bold uppercase tracking-[0.08em] text-ink-2 lg:text-white/70">
+          <h2 className="mt-8 text-subhead font-medium text-tint">
             Built with
           </h2>
           <ul className="mt-3 flex flex-wrap gap-1.5">
             {project.technologies.map((technology) => (
               <li
                 key={technology}
-                className="rounded-full bg-white/[0.07] px-3 py-1.5 font-mono text-cap1 text-ink/80 lg:bg-black/30 lg:text-white/85 lg:backdrop-blur"
+                className="rounded-lg border border-[#8e9099]/60 px-3 py-1.5 text-subhead text-ink"
               >
                 {technology}
               </li>
@@ -158,7 +158,7 @@ export default function WorkPage({ params }) {
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-tint px-4 py-2 text-foot font-semibold text-white transition-transform hover:scale-[1.03] active:scale-95"
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-tint px-5 text-subhead font-medium text-on-tint transition-opacity active:opacity-80"
                 >
                   <Icon className="size-3.5" />
                   {type === "github" ? "Source" : "Live site"}

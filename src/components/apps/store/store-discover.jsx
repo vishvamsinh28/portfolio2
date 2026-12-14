@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { isLive, primaryLink, ZOOM_RIGHT } from "./store-utils";
 
-/** The Mac store's Discover pieces: hero, arrows, spot cards, app rows. */
+/** The store window's Home pieces: hero, arrows, spot cards, app rows. */
 
 export function StoreHero({ project, color, onOpen }) {
   return (
@@ -16,7 +16,7 @@ export function StoreHero({ project, color, onOpen }) {
         event.preventDefault();
         onOpen();
       }}
-      className="group relative block h-[460px] overflow-hidden rounded-[22px] shadow-[0_24px_60px_-28px_rgba(0,0,0,.9)]"
+      className="group relative block h-[440px] overflow-hidden rounded-lg shadow-[0_8px_24px_rgba(0,0,0,.35)]"
       style={{ background: color }}
     >
       {/* Artwork lives on the right; the copy sits on flat colour. */}
@@ -47,10 +47,10 @@ export function StoreHero({ project, color, onOpen }) {
       />
 
       <span className="absolute left-10 top-14 block max-w-[420px]">
-        <span className="block text-foot font-semibold uppercase tracking-[0.08em] text-white/75">
-          Apps we love
+        <span className="block text-foot font-semibold text-white/80">
+          Featured
         </span>
-        <span className="mt-2.5 block text-[36px] font-bold leading-[1.12] tracking-[-0.02em] text-white">
+        <span className="mt-2.5 block text-[34px] font-semibold leading-[1.15] text-white">
           {project.tagline}
         </span>
         <span className="mt-3.5 line-clamp-2 max-w-[360px] text-[15px] leading-6 text-white/85">
@@ -84,13 +84,13 @@ export function CarouselArrow({ dir, onClick }) {
       onClick={onClick}
       aria-label={dir === "left" ? "Previous app" : "Next app"}
       className={cn(
-        "absolute top-1/2 -translate-y-1/2 p-2 text-tint transition-opacity hover:opacity-70",
-        dir === "left" ? "-left-11" : "-right-11",
+        "absolute top-1/2 flex h-10 w-7 -translate-y-1/2 items-center justify-center rounded-[4px] bg-[#2b2b2b]/80 text-white/85 backdrop-blur transition-colors hover:bg-[#3a3a3a]/90",
+        dir === "left" ? "left-2" : "right-2",
       )}
     >
       <svg
         viewBox="0 0 12 20"
-        className="h-6 w-4 fill-none stroke-current"
+        className="h-3 w-2 fill-none stroke-current"
         strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -109,13 +109,13 @@ export function SpotCard({ project, color, onOpen }) {
         event.preventDefault();
         onOpen();
       }}
-      className="flex items-center gap-6 rounded-[20px] bg-[#232326] p-7 shadow-[inset_0_0_0_.5px_rgba(255,255,255,.06)] transition-colors hover:bg-[#28282c]"
+      className="flex items-center gap-6 rounded-lg bg-white/[0.05] p-7 shadow-[inset_0_0_0_1px_rgba(255,255,255,.06)] transition-colors hover:bg-white/[0.08]"
     >
       <span className="min-w-0 flex-1">
-        <span className="block text-foot font-semibold uppercase tracking-[0.08em] text-ink-2">
-          Apps we love
+        <span className="block text-foot font-semibold text-ink-2">
+          Featured
         </span>
-        <span className="mt-1.5 block text-[24px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
+        <span className="mt-1.5 block text-[22px] font-semibold leading-[1.2] text-ink">
           {project.tagline}
         </span>
         <span className="mt-2 line-clamp-2 text-subhead leading-5 text-ink-2">
@@ -123,7 +123,7 @@ export function SpotCard({ project, color, onOpen }) {
         </span>
       </span>
       <span
-        className="relative size-44 shrink-0 overflow-hidden rounded-full shadow-[0_16px_36px_-16px_rgba(0,0,0,.8)]"
+        className="relative size-40 shrink-0 overflow-hidden rounded-lg shadow-[0_8px_20px_rgba(0,0,0,.4)]"
         style={{ background: color }}
       >
         <Image
@@ -156,7 +156,7 @@ export function AppRow({ project, color, onOpen }) {
         event.preventDefault();
         onOpen();
       }}
-      className="flex items-center gap-3.5 rounded-xl p-1.5 transition-colors hover:bg-white/[0.04]"
+      className="flex items-center gap-3.5 rounded-[4px] p-2 transition-colors hover:bg-white/[0.05]"
     >
       <ProjectIcon
         project={project}
@@ -187,7 +187,7 @@ export function AppRow({ project, color, onOpen }) {
               window.open(href, "_blank", "noopener,noreferrer");
             }
           }}
-          className="block rounded-full bg-white/[0.12] px-5 py-1 text-subhead font-bold text-tint transition-colors hover:bg-white/[0.18]"
+          className="block rounded-[4px] bg-tint px-4 py-1 text-[13px] font-semibold text-on-tint transition-opacity hover:opacity-90"
         >
           {live ? "Get" : "Code"}
         </span>

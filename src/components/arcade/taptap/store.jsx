@@ -71,7 +71,7 @@ function ArcadeDecor({ large = false }) {
   );
 }
 
-/** The featured banner on the Mac store's Arcade page. */
+/** The featured banner on the desktop store's Arcade page. */
 export function ArcadeBanner({ onPlay }) {
   const bestScore = useBestScore();
 

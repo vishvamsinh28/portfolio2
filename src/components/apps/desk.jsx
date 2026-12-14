@@ -1,50 +1,32 @@
+import { Glyph } from "@/components/os/system-icons";
+import { formatDate } from "@/lib/utils";
 import Link from "next/link";
 
 /**
- * The phone's Blogs screen: a grid of markdown documents that open the
- * article directly. The Mac renders the Notes app instead (notes-app.jsx).
+ * The phone's Blogs screen: a Material 3 list of posts, each opening the
+ * article directly. The desktop renders the Blogs window (notes-app.jsx).
  */
 export function Desk({ posts }) {
   return (
-    <ul className="grid grid-cols-3 gap-x-2 gap-y-7 lg:hidden">
+    <ul className="card divide-y divide-line/60 overflow-hidden lg:hidden">
       {posts.map((post) => (
-        <li key={post.slug} className="flex justify-center">
+        <li key={post.slug}>
           <Link
             href={`/blogs/${post.slug}`}
-            className="group flex w-[110px] flex-col items-center gap-2 text-center"
+            className="flex items-center gap-4 px-4 py-3.5 transition-colors active:bg-white/[0.08]"
           >
-            <DocGlyph />
-            <DocName post={post} />
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-tint-container text-on-tint-container">
+              <Glyph name="blogs" className="size-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="line-clamp-2 text-body text-ink">{post.metadata.title}</span>
+              <span className="mt-0.5 block text-subhead text-ink-2">
+                {formatDate(post.metadata.publishedAt)}
+              </span>
+            </span>
           </Link>
         </li>
       ))}
     </ul>
-  );
-}
-
-function DocGlyph() {
-  return (
-    <span className="card flex h-[86px] w-[68px] flex-col justify-between rounded-lg p-2.5 transition-transform duration-200 group-hover:-translate-y-1 group-active:scale-95">
-      <span className="space-y-[3px]">
-        {[100, 78, 92, 60, 84, 50].map((width, index) => (
-          <span
-            key={index}
-            style={{ width: `${width}%` }}
-            className="block h-[2px] rounded-full bg-ink/15"
-          />
-        ))}
-      </span>
-      <span className="font-mono text-[8px] uppercase tracking-wider text-ink-2">
-        md
-      </span>
-    </span>
-  );
-}
-
-function DocName({ post }) {
-  return (
-    <span className="ios-label line-clamp-2 rounded px-1 font-mono text-[11px] leading-tight text-ink/80 group-hover:bg-[#0a6cff] group-hover:text-white lg:text-white">
-      {post.slug}.md
-    </span>
   );
 }

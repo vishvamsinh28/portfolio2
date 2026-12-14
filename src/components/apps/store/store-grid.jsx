@@ -28,7 +28,7 @@ export function StoreDiscoverGrid({ projects, query, onOpenStory }) {
   return (
     <div className="scroll-area min-w-0 flex-1 overflow-y-auto">
       <div className="mx-auto max-w-[1160px] px-12 pb-16 pt-8">
-        <h1 className="text-[40px] font-bold tracking-[-0.02em]">Discover</h1>
+        <h1 className="text-[28px] font-semibold leading-9">Home</h1>
 
         <div className="relative mt-7">
           <AnimatePresence mode="wait" initial={false}>
@@ -68,21 +68,19 @@ export function StoreDiscoverGrid({ projects, query, onOpenStory }) {
         </div>
 
         <div className="mt-11 flex items-baseline justify-between border-t border-white/[0.08] pt-6">
-          <h2 className="text-[26px] font-bold tracking-[-0.02em]">
-            Apps and Games We Love Right Now
-          </h2>
+          <h2 className="text-[20px] font-semibold">More projects</h2>
           <button
             type="button"
             onClick={() => setSeeAll((state) => !state)}
-            className="text-subhead text-tint transition-opacity hover:opacity-75"
+            className="rounded-[4px] px-2 py-1 text-[13px] text-tint transition-colors hover:bg-white/[0.06]"
           >
-            {seeAll ? "Show Less" : "See All"}
+            {seeAll ? "Show less" : "See all"}
           </button>
         </div>
 
         {matches.length === 0 ? (
-          <p className="mt-6 rounded-2xl bg-[#1c1c1e] p-8 text-center text-subhead text-ink-2">
-            No apps match “{query}”.
+          <p className="mt-6 rounded-lg bg-white/[0.04] p-8 text-center text-subhead text-ink-2">
+            No projects match “{query}”.
           </p>
         ) : (
           <div className="mt-5 grid grid-cols-3 gap-x-10 gap-y-6">

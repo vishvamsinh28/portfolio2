@@ -20,7 +20,7 @@ import { StoreDiscoverGrid } from "@/components/apps/store/store-grid";
 import { StoreSidebar } from "@/components/apps/store/store-sidebar";
 import { StoreStory } from "@/components/apps/store/store-story";
 import { ArcadeBanner, ArcadeCard, TapTapGame } from "@/components/arcade/taptap/taptap-game";
-import { useFullscreenApp } from "@/components/os/use-fullscreen-app";
+import { AppWindow } from "@/components/os/window";
 import { tileColor } from "@/lib/project-colors";
 import { cn } from "@/lib/utils";
 import { AnimatePresence } from "framer-motion";
@@ -28,8 +28,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 /**
- * Projects as the App Store. Phones get the Today tab behind a
- * Projects/Arcade switch; the Mac gets the real store window. The route
+ * Projects as a store app. Phones get a card feed behind Material
+ * segmented buttons; the desktop gets a Windows store-style window. The route
  * is the single source of truth — /projects, /arcade and /arcade/<game>
  * are real pages, every switch is a navigation, and refresh/back just
  * work.
@@ -65,22 +65,27 @@ export function ProjectsBoard({
     <>
       {/* Phones get the Today stack behind a Projects/Arcade switch. */}
       <div className="lg:hidden">
-        <div className="mx-auto mb-6 flex max-w-[300px] rounded-full bg-white/[0.08] p-1">
+        <div className="mx-auto mb-6 flex max-w-[320px] overflow-hidden rounded-full border border-[#8e9099]">
           {[
             { key: "projects", label: "Projects" },
             { key: "arcade", label: "Arcade" },
-          ].map(({ key, label }) => (
+          ].map(({ key, label }, index) => (
             <button
               key={key}
               type="button"
               onClick={() => selectTab(key)}
+              aria-pressed={tab === key}
               className={cn(
-                "flex-1 rounded-full py-1.5 text-subhead font-semibold transition-colors",
-                tab === key
-                  ? "bg-white text-black"
-                  : "text-ink/75 hover:text-ink",
+                "flex h-10 flex-1 items-center justify-center gap-2 text-subhead font-medium transition-colors",
+                index > 0 && "border-l border-[#8e9099]",
+                tab === key ? "bg-[#3e4759] text-[#dae2f9]" : "text-ink",
               )}
             >
+              {tab === key && (
+                <svg viewBox="0 0 24 24" aria-hidden className="size-[18px] fill-current">
+                  <path d="m9.5 16.2-4.2-4.2-1.4 1.4 5.6 5.6 12-12-1.4-1.4z" />
+                </svg>
+              )}
               {label}
             </button>
           ))}
@@ -107,7 +112,7 @@ export function ProjectsBoard({
         )}
       </div>
 
-      <MacAppStore
+      <StoreWindow
         projects={projects}
         onGame={openGame}
         view={tab === "arcade" ? "arcade" : "discover"}
@@ -124,7 +129,7 @@ export function ProjectsBoard({
 }
 
 /* ---------------------------------------------------------------- */
-/* The Mac store window.                                             */
+/* The desktop store window.                                         */
 /* ---------------------------------------------------------------- */
 
 /**
@@ -133,7 +138,7 @@ export function ProjectsBoard({
  * open. Opening and closing stories rewrites the URL (/work/… ↔
  * /projects) so a refresh always lands where the screen already is.
  */
-export function MacAppStore({
+export function StoreWindow({
   projects,
   initialSlug,
   onGame,
@@ -160,8 +165,6 @@ export function MacAppStore({
     window.history.replaceState(null, "", "/projects");
   };
 
-  useFullscreenApp();
-
   // Escape closes an open story — but only when the store is the thing on
   // screen; the phone layout keeps this component mounted (display:none).
   useEffect(() => {
@@ -177,19 +180,23 @@ export function MacAppStore({
   }, [open]);
 
   return (
-    <div className="fixed inset-0 z-[60] hidden bg-[#161618] lg:flex">
+    <AppWindow
+      title={view === "arcade" ? "Arcade" : "Projects"}
+      icon={view === "arcade" ? "arcade" : "projects"}
+    >
       <StoreSidebar
         query={query}
         setQuery={setQuery}
-        onClose={() => router.push("/")}
         view={view}
         setView={selectView}
       />
 
+      {/* The content layer: a lighter Mica sheet with a rounded corner. */}
+      <div className="relative flex min-w-0 flex-1 overflow-hidden rounded-tl-lg border-l border-t border-white/[0.06] bg-[#272727]">
       {view === "arcade" ? (
         <div className="scroll-area min-w-0 flex-1 overflow-y-auto">
           <div className="mx-auto max-w-[1160px] px-12 pb-16 pt-8">
-            <h1 className="text-[40px] font-bold tracking-[-0.02em]">Arcade</h1>
+            <h1 className="text-[28px] font-semibold leading-9">Arcade</h1>
             <p className="mt-2 text-subhead text-ink-2">
               Built for this site. No ads, no installs. Best scores live in
               your browser.
@@ -221,6 +228,7 @@ export function MacAppStore({
           />
         )}
       </AnimatePresence>
-    </div>
+      </div>
+    </AppWindow>
   );
 }

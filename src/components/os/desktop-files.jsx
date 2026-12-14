@@ -1,49 +1,50 @@
 "use client";
 
+import { TitleBar } from "@/components/os/window";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Loose files on the Mac desktop — draggable like anyone's real desktop,
- * and images open in a Preview window.
+ * Loose files on the Windows desktop — draggable like anyone's real
+ * desktop, and images open in a Photos-style viewer window.
  */
 const FILES = [
   {
     name: "cat.gif",
     kind: "gif",
     src: "/photos/cat.gif",
-    style: { right: 80, top: 135, rotate: -2 },
+    style: { right: 80, top: 135 },
   },
   {
     name: "pizza.jpg",
     kind: "photo",
     src: "/photos/pizza.jpg",
-    style: { right: 205, top: 230, rotate: 3 },
+    style: { right: 205, top: 230 },
   },
   {
     name: "goku.jpg",
     kind: "photo",
     src: "/photos/goku.jpg",
-    style: { right: 40, top: 330, rotate: -1 },
+    style: { right: 40, top: 330 },
   },
   {
     name: "airport.jpg",
     kind: "photo",
     src: "/photos/airport.jpg",
-    style: { right: 160, top: 455, rotate: -3 },
+    style: { right: 160, top: 455 },
   },
   {
     name: "india.jpg",
     kind: "photo",
     src: "/photos/open-source-india.jpg",
-    style: { right: 245, top: 610, rotate: 2 },
+    style: { right: 245, top: 610 },
   },
   {
     name: "me.jpg",
     kind: "photo",
     src: "/photos/portrait.jpg",
-    style: { right: 80, top: 640, rotate: 1 },
+    style: { right: 80, top: 640 },
   },
 ];
 
@@ -79,10 +80,10 @@ export function DesktopFiles() {
               if (!moved) setOpen(file);
             }}
             style={file.style}
-            className="pointer-events-auto absolute flex w-24 cursor-grab flex-col items-center gap-1.5 active:cursor-grabbing"
+            className="pointer-events-auto absolute flex w-24 cursor-grab flex-col items-center gap-1.5 rounded-[4px] border border-transparent p-1.5 transition-colors hover:border-white/20 hover:bg-white/[0.1] active:cursor-grabbing"
           >
             <FileGlyph file={file} />
-            <span className="rounded px-1 font-mono text-cap1 text-white/85 [text-shadow:0_1px_3px_rgba(0,0,0,.7)]">
+            <span className="px-1 text-[12px] text-white [text-shadow:0_1px_2px_rgba(0,0,0,.8)]">
               {file.name}
             </span>
           </motion.div>
@@ -103,7 +104,7 @@ function FileGlyph({ file }) {
       height={128}
       unoptimized={file.kind === "gif"}
       draggable={false}
-      className={`size-16 rounded-[10px] object-cover shadow-[0_10px_24px_-10px_rgba(0,0,0,.7)] ${file.kind === "gif" ? "[image-rendering:pixelated]" : ""}`}
+      className={`size-16 rounded-[2px] border-2 border-white object-cover shadow-[0_4px_10px_rgba(0,0,0,.45)] ${file.kind === "gif" ? "[image-rendering:pixelated]" : ""}`}
     />
   );
 }
@@ -158,71 +159,35 @@ function PreviewWindow({ file, onClose }) {
               transition: { duration: 0.15 },
             }}
             transition={{ type: "spring", stiffness: 340, damping: 30 }}
-            className="relative flex max-h-[82vh] w-[min(1020px,92vw)] flex-col overflow-hidden rounded-xl bg-[#1d1d1f] shadow-[inset_0_0_0_.5px_rgba(255,255,255,.12),0_40px_90px_-30px_rgba(0,0,0,.85)]"
+            className="relative flex max-h-[82vh] w-[min(1020px,92vw)] flex-col overflow-hidden rounded-lg bg-[#202020] shadow-[inset_0_0_0_1px_rgba(255,255,255,.08),0_32px_64px_rgba(0,0,0,.6)]"
           >
-            {/* Preview's toolbar */}
-            <header className="flex h-[52px] shrink-0 items-center gap-3 border-b border-white/[0.07] bg-[#29292c]/95 px-4">
-              <span className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label="Close"
-                  className="size-3 rounded-full bg-[#ff5f57] transition-transform hover:scale-110"
-                />
-                <span className="size-3 rounded-full bg-[#febc2e]" />
-                <span className="size-3 rounded-full bg-[#28c840]" />
-              </span>
+            <TitleBar title={`${file.name} - Photos`} onClose={onClose} />
 
-              <ToolButton wide>
-                <SidebarGlyph />
-                <ChevronDown />
+            {/* Photos' command bar */}
+            <div className="flex h-12 shrink-0 items-center gap-1 px-3">
+              <ToolButton label="Zoom out" onClick={() => step(-1)}>
+                <MagnifierGlyph sign="minus" />
               </ToolButton>
-
-              <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-white/85">
-                {file.name}
+              <span className="w-12 text-center text-cap1 tabular-nums text-white/70">
+                {Math.round(zoom * 100)}%
               </span>
-
-              <span className="flex overflow-hidden rounded-full bg-white/[0.07]">
-                <button
-                  type="button"
-                  onClick={() => step(-1)}
-                  aria-label="Zoom out"
-                  className="px-3 py-1.5 text-white/80 transition-colors hover:bg-white/[0.08]"
-                >
-                  <MagnifierGlyph sign="minus" />
-                </button>
-                <span className="flex items-center border-x border-white/[0.08] px-2.5 font-mono text-cap1 tabular-nums text-white/60">
-                  {Math.round(zoom * 100)}%
-                </span>
-                <button
-                  type="button"
-                  onClick={() => step(1)}
-                  aria-label="Zoom in"
-                  className="px-3 py-1.5 text-white/80 transition-colors hover:bg-white/[0.08]"
-                >
-                  <MagnifierGlyph sign="plus" />
-                </button>
-              </span>
-
-              <ToolButton wide>
+              <ToolButton label="Zoom in" onClick={() => step(1)}>
+                <MagnifierGlyph sign="plus" />
+              </ToolButton>
+              <span className="mx-2 h-5 w-px bg-white/10" />
+              <ToolButton label="Edit">
                 <PencilGlyph />
-                <ChevronDown />
               </ToolButton>
-
-              <ToolButton>
+              <ToolButton label="Markup">
                 <MarkupGlyph />
               </ToolButton>
-
-              <ToolButton>
+              <ToolButton label="More">
                 <MoreGlyph />
               </ToolButton>
-              <ToolButton>
-                <MagnifierGlyph />
-              </ToolButton>
-            </header>
+            </div>
 
             {/* the canvas */}
-            <div className="scroll-area min-h-0 flex-1 overflow-auto bg-[#1d1d1f] p-6">
+            <div className="scroll-area min-h-0 flex-1 overflow-auto rounded-t-lg bg-[#272727] p-6">
               <div className="flex min-h-full items-center justify-center">
                 <Image
                   src={file.src}
@@ -231,7 +196,7 @@ function PreviewWindow({ file, onClose }) {
                   height={1400}
                   unoptimized={file.kind === "gif"}
                   style={{ transform: `scale(${zoom})` }}
-                  className={`max-h-[62vh] w-auto max-w-full rounded-sm shadow-[0_20px_50px_-20px_rgba(0,0,0,.8)] transition-transform duration-200 ${file.kind === "gif" ? "[image-rendering:pixelated]" : ""}`}
+                  className={`max-h-[62vh] w-auto max-w-full shadow-[0_8px_24px_rgba(0,0,0,.5)] transition-transform duration-200 ${file.kind === "gif" ? "[image-rendering:pixelated]" : ""}`}
                 />
               </div>
             </div>
@@ -242,46 +207,20 @@ function PreviewWindow({ file, onClose }) {
   );
 }
 
-function ToolButton({ wide = false, children }) {
+function ToolButton({ label, onClick, children }) {
   return (
-    <span
-      aria-hidden
-      className={`flex h-8 items-center justify-center gap-1 rounded-full bg-white/[0.07] text-white/75 ${wide ? "px-3" : "w-8"}`}
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      className="flex size-9 items-center justify-center rounded-[4px] text-white/85 transition-colors hover:bg-white/[0.06] active:bg-white/[0.04]"
     >
       {children}
-    </span>
+    </button>
   );
 }
 
 const glyph = "size-4 fill-none stroke-current";
-
-function SidebarGlyph() {
-  return (
-    <svg
-      viewBox="0 0 18 14"
-      className="h-3.5 w-[18px] fill-none stroke-current"
-      strokeWidth="1.4"
-    >
-      <rect x="0.7" y="0.7" width="16.6" height="12.6" rx="2.5" />
-      <path d="M6.3 1v12" />
-      <path d="M2.6 3.6h1.6M2.6 5.9h1.6M2.6 8.2h1.6" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function ChevronDown() {
-  return (
-    <svg
-      viewBox="0 0 10 6"
-      className="h-1.5 w-2.5 fill-none stroke-current"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="m1 1 4 4 4-4" />
-    </svg>
-  );
-}
 
 function MagnifierGlyph({ sign }) {
   return (

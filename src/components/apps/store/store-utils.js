@@ -1,4 +1,4 @@
-/** Shared helpers for the App Store surfaces. */
+/** Shared helpers for the store surfaces. */
 
 export const isLive = (project) =>
   project.links.some((link) => link.type === "website");

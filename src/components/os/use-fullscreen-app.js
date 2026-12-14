@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 /**
- * Keeps the page behind a fullscreen Mac app from scrolling. Reacts to the
+ * Keeps the page behind a maximised desktop app window from scrolling. Reacts to the
  * breakpoint, so resizing a phone-sized window up to desktop (or back)
  * locks and unlocks correctly instead of only checking once on mount.
  */

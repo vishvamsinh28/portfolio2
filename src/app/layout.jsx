@@ -1,15 +1,16 @@
-import { Dock } from "@/components/os/dock";
-import { MenuBar } from "@/components/os/menu-bar";
 import { StatusBar } from "@/components/os/status-bar";
+import { Taskbar } from "@/components/os/taskbar";
 import { TopFade } from "@/components/os/top-fade";
 import { Wallpaper } from "@/components/os/wallpaper";
+import { getPosts } from "@/data/blog";
 import { DATA } from "@/data/resume";
 import { cn } from "@/lib/utils";
 import { Analytics } from "@vercel/analytics/next";
-import { Inter } from "next/font/google";
+import { Inter, Roboto_Flex } from "next/font/google";
 import "./globals.css";
 
-// Stand-in for SF Pro on anything that isn't an Apple device.
+// Pixel's UI face on phones; Inter stands in for Segoe UI off Windows.
+const roboto = Roboto_Flex({ subsets: ["latin"], variable: "--font-roboto" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata = {
@@ -32,24 +33,30 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#0a0a0f",
+  themeColor: "#111318",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
 };
 
 export default function RootLayout({ children }) {
+  // Start's "Recommended" list: the newest posts, frontmatter only.
+  const recommended = getPosts().map(({ slug, metadata }) => ({
+    slug,
+    title: metadata.title,
+    publishedAt: metadata.publishedAt,
+  }));
+
   return (
     <html lang="en">
-      <body className={cn("font-sans", inter.variable)}>
+      <body className={cn("font-sans", roboto.variable, inter.variable)}>
         <Wallpaper />
-        <MenuBar />
         <StatusBar />
-        <main className="mx-auto flex min-h-[100dvh] w-full max-w-6xl flex-col px-5 pb-14 pt-[68px] sm:px-8 lg:pb-40 lg:pt-24">
+        <main className="mx-auto flex min-h-[100dvh] w-full max-w-6xl flex-col px-4 pb-14 pt-[68px] sm:px-8 lg:pb-24 lg:pt-6">
           <div className="w-full lg:m-auto">{children}</div>
         </main>
         <TopFade />
-        <Dock />
+        <Taskbar posts={recommended} />
         <Analytics />
       </body>
     </html>

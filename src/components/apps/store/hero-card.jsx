@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { isLive } from "./store-utils";
 
-/** The phone Today card: artwork pushed back into a tinted scene. */
+/** The phone feed card: artwork pushed back into a tinted scene. */
 export function HeroCard({ project, color, tall = false }) {
   const live = isLive(project);
 
@@ -36,15 +36,15 @@ export function HeroCard({ project, color, tall = false }) {
           }}
         />
 
-        <span className="absolute left-0 top-0 rounded-br-2xl bg-[#2f7ff7] px-4 py-2 text-foot font-bold uppercase tracking-wide text-white">
-          {live ? "Now available" : "Open source"}
+        <span className="absolute left-4 top-4 rounded-lg bg-tint px-3 py-1.5 text-cap1 font-medium text-on-tint">
+          {live ? "Live" : "Open source"}
         </span>
 
         <span className="absolute inset-x-0 bottom-0 p-5 pb-4">
           <span className="block text-foot font-semibold uppercase tracking-wide text-white/75">
             {project.category}
           </span>
-          <span className="mt-1 block text-[30px] font-bold leading-[34px] tracking-[-0.02em] text-white">
+          <span className="mt-1 block text-[30px] font-medium leading-[36px] text-white">
             {project.title}
           </span>
           <span className="mt-1.5 block text-subhead text-white/85">
@@ -72,8 +72,8 @@ export function HeroCard({ project, color, tall = false }) {
           </span>
         </span>
         <span className="shrink-0 text-center">
-          <span className="block rounded-full bg-white/[0.22] px-5 py-1.5 text-foot font-bold text-white backdrop-blur">
-            VIEW
+          <span className="block rounded-full bg-white/[0.22] px-5 py-1.5 text-foot font-medium text-white backdrop-blur">
+            View
           </span>
           <span className="mt-1 block text-[9px] text-white/60">
             Open source

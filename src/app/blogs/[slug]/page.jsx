@@ -42,7 +42,7 @@ export default async function BlogPost({ params }) {
 
   const { title, summary, publishedAt, image } = post.metadata;
 
-  // The Mac opens the Notes app with this note selected instead.
+  // The desktop opens the Blogs window with this post selected instead.
   const posts = (await Promise.all(getPostSlugs().map(getPost))).sort(
     (a, b) => new Date(b.metadata.publishedAt) - new Date(a.metadata.publishedAt),
   );
@@ -71,20 +71,23 @@ export default async function BlogPost({ params }) {
       <div className="mx-auto max-w-2xl lg:hidden">
         <Link
           href="/blogs"
-          className="rise inline-flex items-center gap-1.5 rounded-full bg-ink/[0.07] px-3 py-1.5 text-[13px] font-medium text-ink/70 transition-colors hover:bg-ink/[0.12]"
+          aria-label="Back to Blogs"
+          className="rise -ml-2 inline-flex size-12 items-center justify-center rounded-full text-ink transition-colors active:bg-white/10"
         >
-          ‹ Blogs
+          <svg viewBox="0 0 24 24" className="size-6 fill-current" aria-hidden>
+            <path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z" />
+          </svg>
         </Link>
 
-        <h1 className="rise mt-5 text-[28px] font-bold leading-tight tracking-[-0.03em] [animation-delay:60ms] sm:text-[34px]">
+        <h1 className="rise mt-3 text-[30px] font-normal leading-[38px] [animation-delay:60ms] sm:text-[36px] sm:leading-[44px]">
           {title}
         </h1>
-        <p className="rise mt-2 font-mono text-[12px] text-ink-2 [animation-delay:100ms]">
+        <p className="rise mt-2 text-subhead text-ink-2 [animation-delay:100ms]">
           {formatDate(publishedAt)}
         </p>
 
         <article
-          className="prose prose-invert mt-7 max-w-none prose-headings:tracking-[-0.02em] prose-a:text-tint prose-img:rounded-xl"
+          className="prose prose-invert mt-7 max-w-none prose-headings:font-medium prose-a:text-tint prose-img:rounded-2xl"
           dangerouslySetInnerHTML={{ __html: post.source }}
         />
       </div>

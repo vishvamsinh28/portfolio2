@@ -4,7 +4,11 @@ import { useBattery, useSignalBars } from "@/components/os/use-system-status";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-/** iOS status bar with the real clock, battery and connection. Phones only. */
+/**
+ * The Pixel status bar: clock on the left, signal, Wi-Fi and battery on
+ * the right, with the real time and battery where the browser shares them.
+ * Phones only.
+ */
 export function StatusBar() {
   const pathname = usePathname();
   const [time, setTime] = useState(null);
@@ -14,10 +18,9 @@ export function StatusBar() {
   useEffect(() => {
     const tick = () =>
       setTime(
-        new Date().toLocaleTimeString("en-US", {
-          hour: "numeric",
-          minute: "2-digit",
-        }),
+        new Date()
+          .toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+          .replace(/\s?[AP]M$/, ""),
       );
     tick();
     const id = setInterval(tick, 10_000);
@@ -28,25 +31,22 @@ export function StatusBar() {
   if (/^\/work\//.test(pathname)) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex h-[54px] items-center justify-between px-8 pt-2 text-[15px] font-semibold tracking-[-0.2px] text-ink lg:hidden">
+    <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex h-10 items-center justify-between px-6 pt-1 text-[14px] font-medium tabular-nums text-ink lg:hidden">
       <span suppressHydrationWarning>{time ?? ""}</span>
-      <span className="flex items-center gap-1.5" aria-hidden>
-        <svg viewBox="0 0 20 12" className="h-[11px] w-[18px] fill-ink">
-          {[0, 1, 2, 3].map((bar) => (
-            <rect
-              key={bar}
-              x={bar * 5}
-              y={9 - bar * 3}
-              width="3.4"
-              height={3 + bar * 3}
-              rx="1.1"
-              opacity={bar < bars ? 1 : 0.35}
-            />
-          ))}
+      <span className="flex items-center gap-[5px]" aria-hidden>
+        {/* Wi-Fi: the filled Material wedge */}
+        <svg viewBox="0 0 24 24" className="size-[17px] fill-current">
+          <path d="M12 20.5 1 8.3A16.4 16.4 0 0 1 12 4.2c4.2 0 8 1.5 11 4.1z" />
         </svg>
-        <svg viewBox="0 0 16 12" className="h-[11px] w-[16px] fill-ink">
-          <path d="M8 11 5.7 8.4a3.4 3.4 0 0 1 4.6 0z" />
-          <path d="M8 4.5c1.8 0 3.4.7 4.6 1.9l1.4-1.6A8.8 8.8 0 0 0 8 2.4a8.8 8.8 0 0 0-6 2.4l1.4 1.6A6.7 6.7 0 0 1 8 4.5z" />
+        {/* Cellular: the triangle, filled from the left by strength */}
+        <svg viewBox="0 0 24 24" className="size-[16px] fill-current">
+          <defs>
+            <clipPath id="pixel-signal">
+              <rect x="0" y="0" width={2.5 + (19 * bars) / 4} height="24" />
+            </clipPath>
+          </defs>
+          <path d="M21.5 2.5v19h-19z" opacity=".3" />
+          <path d="M21.5 2.5v19h-19z" clipPath="url(#pixel-signal)" />
         </svg>
         <Battery battery={battery} />
       </span>
@@ -55,38 +55,26 @@ export function StatusBar() {
 }
 
 function Battery({ battery }) {
-  // Safari (all of iOS) withholds the Battery API; a faked "full" reads
-  // as a wrong number, so show nothing rather than lie.
+  // Safari withholds the Battery API; show nothing rather than a guess.
   if (!battery) return null;
-  const level = battery.level;
-  const width = Math.max(2, Math.round(level * 20));
+  const percent = Math.round(battery.level * 100);
+  const fill = Math.max(1, Math.round(battery.level * 13));
 
   return (
-    <svg viewBox="0 0 30 13" className="h-[13px] w-[28px]">
-      <rect
-        x="0.6"
-        y="0.6"
-        width="24.8"
-        height="11.8"
-        rx="3.6"
-        fill="none"
-        stroke="currentColor"
-        strokeOpacity="0.4"
-        className="text-ink"
-      />
-      <rect
-        x="2.2"
-        y="2.2"
-        width={width}
-        height="8.6"
-        rx="2"
-        className={battery?.charging ? "fill-[#30d158]" : "fill-ink"}
-      />
-      <path
-        d="M27.4 4.4v4.2a2.2 2.2 0 0 0 0-4.2z"
-        className="fill-ink"
-        fillOpacity="0.4"
-      />
-    </svg>
+    <span className="ml-0.5 flex items-center gap-1 text-[13px]">
+      {percent}%
+      <svg viewBox="0 0 10 18" className="h-[15px] w-[9px]">
+        <rect x="3" y="0" width="4" height="2" rx=".6" className="fill-current opacity-40" />
+        <rect x="0.6" y="1.6" width="8.8" height="15.8" rx="1.8" className="fill-current opacity-30" />
+        <rect
+          x="0.6"
+          y={17.4 - fill - 1.2}
+          width="8.8"
+          height={fill + 1.2}
+          rx="1.8"
+          className={battery.charging ? "fill-[#7fd1ae]" : "fill-current"}
+        />
+      </svg>
+    </span>
   );
 }

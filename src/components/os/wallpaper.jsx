@@ -1,6 +1,6 @@
 /**
- * Desktop-only wallpaper. Phones get the flat system colour from the body —
- * no image, exactly like an iPhone on the plain dark colour.
+ * Desktop-only wallpaper (an original CSS bloom, see .desktop-bg). Phones
+ * keep the flat Material surface from the body.
  */
 export function Wallpaper() {
   return (

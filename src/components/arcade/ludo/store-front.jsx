@@ -52,7 +52,7 @@ function LudoDecor() {
   );
 }
 
-/** The featured banner on the Mac store's Arcade page. */
+/** The featured banner on the desktop store's Arcade page. */
 export function LudoBanner({ onPlay }) {
   const record = useLudoRecord();
   return (
