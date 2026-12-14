@@ -1,95 +1,145 @@
 "use client";
 
 import { TitleBar } from "@/components/os/window";
+import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Loose files on the Windows desktop — draggable like anyone's real
- * desktop, and images open in a Photos-style viewer window.
+ * Files on the Windows desktop, laid out the way Windows does it: icons
+ * snapped to a grid, filling the first column from the top-left corner. Drag one and it snaps to the nearest free
+ * cell when dropped; a click opens it in a Photos-style viewer.
  */
 const FILES = [
-  {
-    name: "cat.gif",
-    kind: "gif",
-    src: "/photos/cat.gif",
-    style: { right: 80, top: 135 },
-  },
-  {
-    name: "pizza.jpg",
-    kind: "photo",
-    src: "/photos/pizza.jpg",
-    style: { right: 205, top: 230 },
-  },
-  {
-    name: "goku.jpg",
-    kind: "photo",
-    src: "/photos/goku.jpg",
-    style: { right: 40, top: 330 },
-  },
-  {
-    name: "airport.jpg",
-    kind: "photo",
-    src: "/photos/airport.jpg",
-    style: { right: 160, top: 455 },
-  },
-  {
-    name: "india.jpg",
-    kind: "photo",
-    src: "/photos/open-source-india.jpg",
-    style: { right: 245, top: 610 },
-  },
-  {
-    name: "me.jpg",
-    kind: "photo",
-    src: "/photos/portrait.jpg",
-    style: { right: 80, top: 640 },
-  },
+  { name: "me.jpg", kind: "photo", src: "/photos/portrait.jpg" },
+  { name: "india.jpg", kind: "photo", src: "/photos/open-source-india.jpg" },
+  { name: "airport.jpg", kind: "photo", src: "/photos/airport.jpg" },
+  { name: "goku.jpg", kind: "photo", src: "/photos/goku.jpg" },
+  { name: "pizza.jpg", kind: "photo", src: "/photos/pizza.jpg" },
+  { name: "cat.gif", kind: "gif", src: "/photos/cat.gif" },
 ];
+
+/* The desktop grid: one cell per icon. */
+const CELL_W = 82;
+const CELL_H = 90;
+const EDGE = 6;
+const TOP = 8;
+
+/* Starting layout: one column down the left edge, in Windows' order. */
+const startCells = () =>
+  Object.fromEntries(FILES.map((file, index) => [file.name, { col: 0, row: index }]));
+
+/* Survives leaving the desktop and coming back within a visit. */
+let savedCells = null;
+
+const cellStyle = ({ col, row }) => ({ left: EDGE + col * CELL_W, top: TOP + row * CELL_H });
 
 export function DesktopFiles() {
   const [open, setOpen] = useState(null);
-  const pressed = useRef({ x: 0, y: 0 });
+  const [cells, setCells] = useState(() => savedCells ?? startCells());
+  const [selected, setSelected] = useState(null);
+  const [drag, setDrag] = useState(null); // { name, dx, dy, moved }
+  const start = useRef(null);
+
+  useEffect(() => {
+    savedCells = cells;
+  }, [cells]);
+
+  // Clicking anywhere else clears the selection, as on the real desktop.
+  useEffect(() => {
+    const clear = (event) => {
+      if (!event.target.closest?.("[data-desktop-file]")) setSelected(null);
+    };
+    window.addEventListener("pointerdown", clear);
+    return () => window.removeEventListener("pointerdown", clear);
+  }, []);
+
+  // The press lives in a ref: a fast click can release before React has
+  // re-rendered with the drag state, and the release must still see it.
+  const press = useRef(null);
+
+  const onPointerDown = (event, file) => {
+    if (event.button !== 0) return;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    start.current = { x: event.clientX, y: event.clientY };
+    press.current = { name: file.name, dx: 0, dy: 0, moved: false };
+    setSelected(file.name);
+  };
+
+  const onPointerMove = (event) => {
+    const current = press.current;
+    if (!current) return;
+    const dx = event.clientX - start.current.x;
+    const dy = event.clientY - start.current.y;
+    press.current = { ...current, dx, dy, moved: current.moved || Math.hypot(dx, dy) > 5 };
+    if (press.current.moved) setDrag(press.current);
+  };
+
+  const onPointerUp = (file) => {
+    const done = press.current;
+    press.current = null;
+    start.current = null;
+    setDrag(null);
+    if (!done) return;
+    if (!done.moved) {
+      setOpen(file);
+      return;
+    }
+
+    // Snap to the nearest cell on screen; if it's taken, swap places.
+    const from = cells[file.name];
+    const maxCol = Math.floor((window.innerWidth - EDGE - CELL_W) / CELL_W);
+    const maxRow = Math.floor((window.innerHeight - 48 - TOP - CELL_H) / CELL_H);
+    const to = {
+      col: Math.min(maxCol, Math.max(0, Math.round(from.col + done.dx / CELL_W))),
+      row: Math.min(maxRow, Math.max(0, Math.round(from.row + done.dy / CELL_H))),
+    };
+    const other = Object.keys(cells).find(
+      (name) => name !== file.name && cells[name].col === to.col && cells[name].row === to.row,
+    );
+    setCells({ ...cells, [file.name]: to, ...(other && { [other]: from }) });
+  };
 
   return (
     <>
-      <div
-        aria-hidden
-        data-desktop-icons
-        className="pointer-events-none fixed inset-0 z-10 hidden xl:block"
-      >
-        <p className="absolute right-[350px] top-[100px] font-mono text-cap1 italic text-white/45">
-          psst… try dragging things ✦
-        </p>
-        {FILES.map((file) => (
-          <motion.div
-            key={file.name}
-            drag
-            dragMomentum={false}
-            whileDrag={{ scale: 1.06, zIndex: 30 }}
-            onPointerDown={(event) =>
-              (pressed.current = { x: event.clientX, y: event.clientY })
-            }
-            onClick={(event) => {
-              // A click that travelled was a drag, not an open.
-              const moved =
-                Math.hypot(
-                  event.clientX - pressed.current.x,
-                  event.clientY - pressed.current.y,
-                ) > 6;
-              if (!moved) setOpen(file);
-            }}
-            style={file.style}
-            data-no-menu
-      className="pointer-events-auto absolute flex w-24 cursor-grab flex-col items-center gap-1.5 rounded-[4px] border border-transparent p-1.5 transition-colors hover:border-white/20 hover:bg-white/[0.1] active:cursor-grabbing"
-          >
-            <FileGlyph file={file} />
-            <span className="px-1 text-[12px] text-white [text-shadow:0_1px_2px_rgba(0,0,0,.8)]">
-              {file.name}
-            </span>
-          </motion.div>
-        ))}
+      <div data-desktop-icons className="pointer-events-none fixed inset-0 z-10 hidden lg:block">
+        {FILES.map((file) => {
+          const dragging = drag?.name === file.name && drag.moved;
+          return (
+            <button
+              key={file.name}
+              type="button"
+              data-desktop-file
+              data-no-menu
+              aria-label={`Open ${file.name}`}
+              onPointerDown={(event) => onPointerDown(event, file)}
+              onPointerMove={onPointerMove}
+              onPointerUp={() => onPointerUp(file)}
+              onPointerCancel={() => {
+                press.current = null;
+                setDrag(null);
+              }}
+              onKeyDown={(event) => event.key === "Enter" && setOpen(file)}
+              style={{
+                ...cellStyle(cells[file.name]),
+                transform: dragging ? `translate(${drag.dx}px, ${drag.dy}px)` : undefined,
+              }}
+              className={cn(
+                "pointer-events-auto absolute flex w-[78px] touch-none select-none flex-col items-center gap-1 rounded-[4px] border px-1 pb-1.5 pt-2 outline-none",
+                dragging ? "z-30 opacity-80" : "transition-[left,top,background-color,border-color] duration-200",
+                selected === file.name
+                  ? "border-white/25 bg-white/[0.16]"
+                  : "border-transparent hover:bg-white/[0.08] focus-visible:border-white/40",
+              )}
+            >
+              <FileGlyph file={file} />
+              <span className="line-clamp-2 break-all text-[12px] leading-4 text-white [text-shadow:0_1px_2px_rgba(0,0,0,.8)]">
+                {file.name}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <PreviewWindow file={open} onClose={() => setOpen(null)} />
@@ -97,17 +147,23 @@ export function DesktopFiles() {
   );
 }
 
+/** A Windows photo thumbnail: the picture itself, fitted into the icon box. */
 function FileGlyph({ file }) {
   return (
-    <Image
-      src={file.src}
-      alt=""
-      width={128}
-      height={128}
-      unoptimized={file.kind === "gif"}
-      draggable={false}
-      className={`size-16 rounded-[2px] border-2 border-white object-cover shadow-[0_4px_10px_rgba(0,0,0,.45)] ${file.kind === "gif" ? "[image-rendering:pixelated]" : ""}`}
-    />
+    <span className="flex size-11 items-center justify-center">
+      <Image
+        src={file.src}
+        alt=""
+        width={96}
+        height={96}
+        unoptimized={file.kind === "gif"}
+        draggable={false}
+        className={cn(
+          "h-auto max-h-11 w-auto max-w-11 object-contain shadow-[0_1px_3px_rgba(0,0,0,.5)] ring-1 ring-black/20",
+          file.kind === "gif" && "[image-rendering:pixelated]",
+        )}
+      />
+    </span>
   );
 }
 
@@ -119,10 +175,12 @@ const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
 function PreviewWindow({ file, onClose }) {
   const [zoom, setZoom] = useState(1);
+  const [turns, setTurns] = useState(0);
 
   useEffect(() => {
     if (!file) return;
     setZoom(1);
+    setTurns(0);
     const onKey = (event) => event.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -177,14 +235,8 @@ function PreviewWindow({ file, onClose }) {
                 <MagnifierGlyph sign="plus" />
               </ToolButton>
               <span className="mx-2 h-5 w-px bg-white/10" />
-              <ToolButton label="Edit">
-                <PencilGlyph />
-              </ToolButton>
-              <ToolButton label="Markup">
-                <MarkupGlyph />
-              </ToolButton>
-              <ToolButton label="More">
-                <MoreGlyph />
+              <ToolButton label="Rotate" onClick={() => setTurns(turns + 1)}>
+                <RotateGlyph />
               </ToolButton>
             </div>
 
@@ -197,7 +249,7 @@ function PreviewWindow({ file, onClose }) {
                   width={1400}
                   height={1400}
                   unoptimized={file.kind === "gif"}
-                  style={{ transform: `scale(${zoom})` }}
+                  style={{ transform: `scale(${zoom}) rotate(${turns * 90}deg)` }}
                   className={`max-h-[62vh] w-auto max-w-full shadow-[0_8px_24px_rgba(0,0,0,.5)] transition-transform duration-200 ${file.kind === "gif" ? "[image-rendering:pixelated]" : ""}`}
                 />
               </div>
@@ -240,38 +292,16 @@ function MagnifierGlyph({ sign }) {
   );
 }
 
-function PencilGlyph() {
+function RotateGlyph() {
   return (
     <svg
       viewBox="0 0 16 16"
       className={glyph}
       strokeWidth="1.4"
-      strokeLinejoin="round"
-    >
-      <path d="m10.2 2.6 3.2 3.2-7.6 7.6-3.9.7.7-3.9zM9 3.8l3.2 3.2" />
-    </svg>
-  );
-}
-
-function MarkupGlyph() {
-  return (
-    <svg viewBox="0 0 16 16" className={glyph} strokeWidth="1.4">
-      <rect x="1" y="1" width="14" height="14" rx="3" />
-      <circle cx="8" cy="8" r="3.2" strokeDasharray="2 1.6" />
-    </svg>
-  );
-}
-
-function MoreGlyph() {
-  return (
-    <svg
-      viewBox="0 0 16 12"
-      className="h-3 w-4 fill-none stroke-current"
-      strokeWidth="1.6"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d="m2 1 5 5-5 5M8 1l5 5-5 5" />
+      <path d="M13 8a5 5 0 1 1-1.5-3.6M13 2v3h-3" />
     </svg>
   );
 }

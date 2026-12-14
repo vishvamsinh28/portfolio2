@@ -385,13 +385,22 @@ function PhoneMail({ mail }) {
 
 function DesktopMail({ mail }) {
   const { open, draft } = mail;
+  const [narrow, setNarrow] = useState(false);
 
   return (
     <div className="theme-material relative flex min-w-0 flex-1 flex-col bg-paper text-ink">
       {/* Header: product name and search */}
       <header className="flex h-16 shrink-0 items-center gap-4 px-4">
-        <span className="flex w-[232px] items-center gap-3 pl-2">
-          <MIcon name="menu" className="text-ink-2" />
+        <span className="flex w-[232px] items-center gap-3">
+          <button
+            type="button"
+            aria-label="Main menu"
+            aria-expanded={!narrow}
+            onClick={() => setNarrow(!narrow)}
+            className="m3-state flex size-12 items-center justify-center rounded-full text-ink-2"
+          >
+            <MIcon name="menu" />
+          </button>
           <MIcon name="mail" className="size-7 text-tint" />
           <span className="text-[22px] text-ink-2">Mail</span>
         </span>
@@ -409,14 +418,18 @@ function DesktopMail({ mail }) {
 
       <div className="flex min-h-0 flex-1">
         {/* Navigation */}
-        <nav className="w-[256px] shrink-0 pr-4">
+        <nav className={cn("shrink-0 overflow-hidden pr-4 transition-[width] duration-200", narrow ? "w-[88px]" : "w-[256px]")}>
           <button
             type="button"
             onClick={() => mail.compose()}
-            className="ml-2 mt-2 flex h-14 items-center gap-3 rounded-2xl bg-tint-container pl-4 pr-6 text-subhead font-medium text-on-tint-container transition-shadow hover:shadow-[0_2px_8px_rgba(0,0,0,.5)]"
+            aria-label="Compose"
+            className={cn(
+              "ml-2 mt-2 flex h-14 items-center gap-3 whitespace-nowrap rounded-2xl bg-tint-container pl-4 text-subhead font-medium text-on-tint-container transition-shadow hover:shadow-[0_2px_8px_rgba(0,0,0,.5)]",
+              narrow ? "pr-4" : "pr-6",
+            )}
           >
             <MIcon name="edit" />
-            Compose
+            {!narrow && "Compose"}
           </button>
 
           <ul className="mt-4">
@@ -427,17 +440,19 @@ function DesktopMail({ mail }) {
               <li key={key}>
                 <button
                   type="button"
+                  aria-label={label}
                   onClick={() => mail.setFolder(key)}
                   className={cn(
                     "flex h-8 w-full items-center gap-4 rounded-r-full pl-6 pr-4 text-subhead",
+                    narrow && "ml-3 w-12 justify-center rounded-full pl-4 pr-4",
                     mail.folder === key
                       ? "bg-[#3e4759] font-bold text-[#dae2f9]"
                       : "text-ink hover:bg-white/[0.06]",
                   )}
                 >
                   <MIcon name={icon} className="size-5" />
-                  <span className="flex-1 text-left">{label}</span>
-                  {count > 0 && <span className="text-cap1">{count}</span>}
+                  {!narrow && <span className="flex-1 text-left">{label}</span>}
+                  {!narrow && count > 0 && <span className="text-cap1">{count}</span>}
                 </button>
               </li>
             ))}

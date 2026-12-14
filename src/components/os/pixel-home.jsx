@@ -152,11 +152,12 @@ function AtAGlance() {
 /* room for even one, the card stays hidden.                          */
 /* ---------------------------------------------------------------- */
 
+/* Each song gets a tinted tile in place of album art, which isn't ours to host. */
 const SONGS = [
-  { title: "Bad", artist: "Michael Jackson", src: "/covers/bad.jpg" },
-  { title: "Perfect", artist: "Ed Sheeran", src: "/covers/perfect.jpg" },
-  { title: "Jalebi Baby", artist: "Tesher", src: "/covers/jalebi-baby.jpg" },
-  { title: "Careless Whisper", artist: "George Michael", src: "/covers/careless-whisper.jpg" },
+  { title: "Bad", artist: "Michael Jackson", tile: ["#5b3a1e", "#c98b47"] },
+  { title: "Perfect", artist: "Ed Sheeran", tile: ["#1f3b4d", "#6fa3c4"] },
+  { title: "Jalebi Baby", artist: "Tesher", tile: ["#4a1f3d", "#d1679f"] },
+  { title: "Careless Whisper", artist: "George Michael", tile: ["#2c2a4a", "#8f86d6"] },
 ];
 
 const ROW = 58;
@@ -182,15 +183,17 @@ function MediaWidget() {
     <div ref={slotRef} className="flex min-h-0 flex-1 flex-col">
       {rows > 0 && (
         <div className="rise mt-4 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[28px] bg-surface p-2.5 [animation-delay:100ms]">
-          {SONGS.slice(0, rows).map(({ title, artist, src }, index) => (
+          {SONGS.slice(0, rows).map(({ title, artist, tile }, index) => (
             <div key={title} className="flex min-h-[56px] flex-1 items-center gap-3 px-1.5">
-              <Image
-                src={src}
-                alt=""
-                width={128}
-                height={128}
-                className="size-12 shrink-0 select-none rounded-[14px] object-cover"
-              />
+              <span
+                aria-hidden
+                style={{ backgroundImage: `linear-gradient(135deg, ${tile[0]}, ${tile[1]})` }}
+                className="flex size-12 shrink-0 items-center justify-center rounded-[14px] text-white/85"
+              >
+                <svg viewBox="0 0 24 24" className="size-6 fill-current">
+                  <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z" />
+                </svg>
+              </span>
               <span className="min-w-0 flex-1 leading-tight">
                 <span className="block truncate text-callout font-medium">{title}</span>
                 <span className="block truncate text-subhead text-ink-2">{artist}</span>

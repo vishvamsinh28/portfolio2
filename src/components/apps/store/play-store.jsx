@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isLive } from "./store-utils";
 
 const TABS = [
@@ -24,6 +24,12 @@ const TABS = [
 export function PlayStore({ projects, section, onSection, games }) {
   const [tab, setTab] = useState("foryou");
   const [query, setQuery] = useState("");
+  const searchRef = useRef(null);
+
+  // Arriving from an app page's search button: start typing straight away.
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has("search")) searchRef.current?.focus();
+  }, []);
 
   const colorOf = (project) => tileColor(projects.indexOf(project));
   const results = projects.filter((project) =>
@@ -45,6 +51,7 @@ export function PlayStore({ projects, section, onSection, games }) {
             <MIcon name="back" />
           </Link>
           <input
+            ref={searchRef}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search apps & games"

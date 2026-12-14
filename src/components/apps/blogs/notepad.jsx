@@ -19,6 +19,7 @@ export function Notepad({ posts, initialSlug }) {
   const [zoom, setZoom] = useState(100);
   const [wrap, setWrap] = useState(true);
   const articleRef = useRef(null);
+  const [headings, setHeadings] = useState([]);
   const scrollRef = useRef(null);
 
   const open = posts.find((post) => post.slug === selected);
@@ -133,7 +134,7 @@ export function Notepad({ posts, initialSlug }) {
   return (
     <AppWindow title="Blogs" icon="blogs" bar={tabStrip} barClassName="h-10">
       <div className="flex min-w-0 flex-1 flex-col bg-[#272727]">
-        {/* Menu bar and formatting strip */}
+        {/* Menu bar and heading picker */}
         <div className="flex h-10 shrink-0 items-center border-b border-white/[0.06] px-1 text-[13px]">
           {Object.entries(MENUS).map(([name, items]) => (
             <div key={name} data-menu className="relative">
@@ -177,35 +178,46 @@ export function Notepad({ posts, initialSlug }) {
           ))}
 
           <span aria-hidden className="mx-2 h-5 w-px bg-white/10" />
-          <span aria-hidden className="flex items-center gap-1 text-white/85">
-            <span className="flex h-8 items-center gap-1.5 rounded-[4px] px-2">
+          {/* Notepad's heading picker, here the post's outline: pick one to jump to it. */}
+          <div data-menu className="relative">
+            <button
+              type="button"
+              aria-label="Headings"
+              aria-expanded={menu === "Headings"}
+              onClick={() => {
+                const found = [...(articleRef.current?.querySelectorAll("h1, h2, h3") ?? [])];
+                setHeadings(found.map((node) => ({ node, text: node.textContent, level: Number(node.tagName[1]) })));
+                setMenu(menu === "Headings" ? null : "Headings");
+              }}
+              className={cn(
+                "flex h-8 items-center gap-1.5 rounded-[4px] px-2 text-white/85 hover:bg-white/[0.06]",
+                menu === "Headings" && "bg-white/[0.06]",
+              )}
+            >
               <b className="font-semibold">H1</b>
               <Caret />
-            </span>
-            <span className="flex h-8 items-center gap-1.5 rounded-[4px] px-2">
-              <svg viewBox="0 0 16 16" className="size-4 fill-none stroke-current" strokeWidth="1.2" strokeLinecap="round">
-                <path d="M6 4h8M6 8h8M6 12h8" />
-                <circle cx="2.500" cy="4" r=".8" fill="currentColor" />
-                <circle cx="2.500" cy="8" r=".8" fill="currentColor" />
-                <circle cx="2.500" cy="12" r=".8" fill="currentColor" />
-              </svg>
-              <Caret />
-            </span>
-            <span className="flex size-8 items-center justify-center font-semibold">B</span>
-            <span className="flex size-8 items-center justify-center font-serif italic">I</span>
-            <span className="flex size-8 items-center justify-center">
-              <svg viewBox="0 0 16 16" className="size-4 fill-none stroke-current" strokeWidth="1.2" strokeLinecap="round">
-                <path d="M6.500 9.500a3 3 0 0 0 4.200 0l2-2a3 3 0 0 0-4.200-4.200l-.7.7M9.500 6.500a3 3 0 0 0-4.200 0l-2 2a3 3 0 0 0 4.200 4.200l.7-.7" />
-              </svg>
-            </span>
-          </span>
-
-          <span aria-hidden className="ml-auto flex size-8 items-center justify-center text-white/85">
-            <svg viewBox="0 0 16 16" className="size-4 fill-none stroke-current" strokeWidth="1.1">
-              <circle cx="8" cy="8" r="2.200" />
-              <path d="M8 1.500l1 1.800 2-.5.6 2 2 .6-.5 2 1.400 1.600-1.400 1.500.5 2-2 .6-.6 2-2-.5-1 1.800-1-1.800-2 .5-.6-2-2-.6.5-2L1.500 9l1.400-1.600-.5-2 2-.6.6-2 2 .5z" strokeLinejoin="round" />
-            </svg>
-          </span>
+            </button>
+            {menu === "Headings" && (
+              <ul className="flyout-in scroll-area absolute left-0 top-9 z-30 max-h-[60vh] w-[320px] overflow-y-auto rounded-lg border border-white/[0.08] bg-[#2c2c2c] p-1 shadow-[0_8px_24px_rgba(0,0,0,.45)]">
+                {headings.length === 0 && <li className="px-3 py-2 text-white/50">No headings in this post</li>}
+                {headings.map(({ node, text, level }, index) => (
+                  <li key={index}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        node.scrollIntoView({ behavior: "smooth", block: "start" });
+                        setMenu(null);
+                      }}
+                      style={{ paddingLeft: 8 + (level - 1) * 14 }}
+                      className="flex h-8 w-full items-center rounded-[4px] pr-3 text-left hover:bg-white/[0.06]"
+                    >
+                      <span className="truncate">{text}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
 
         {/* The document */}

@@ -310,6 +310,22 @@
     animation: screen-enter 0.4s cubic-bezier(0.05, 0.7, 0.1, 1) both;
   }
 
+  /* Android's splash screen: the surface and icon grow out of the tap. */
+  .splash-in {
+    animation: splash-in 0.25s cubic-bezier(0.05, 0.7, 0.1, 1) both;
+  }
+
+  @keyframes splash-in {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
   @keyframes screen-enter {
     from {
       opacity: 0;
@@ -573,6 +589,7 @@
   @media (prefers-reduced-motion: reduce) {
     .rise,
     .screen-enter,
+    .splash-in,
     .flyout-in,
     .doc-in,
     .pane-in,

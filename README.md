@@ -210,4 +210,30 @@ for the (short) list of third-party assets.
 
 ## License
 
-This project is licensed under the terms included in the `LICENSE` file.
+The **code** is MIT-licensed: see [`LICENSE`](LICENSE). It began as Dillion
+Verma's portfolio template, whose MIT notice is kept there alongside mine.
+Fork it, change it and build your own site with it.
+
+The MIT license covers the code only. These files are **not** covered and
+may not be reused without permission:
+
+- **My personal content:** the blog posts in `content/`, my résumé and the
+  text in `src/data/resume.js`, my photos (`public/me.png`,
+  `public/photos/`, `public/hackimg/`), and my project screenshots and
+  icons (`public/grade.png`, `public/bruno.png`, `public/magic.png`,
+  `public/prep.png`, `public/pe.png`, `public/outmail.png`,
+  `public/icons/projects/`). © Vishvamsinh Vaghela, all rights reserved.
+  If you fork this, swap in your own.
+- **Other people's marks and artwork:** company and project logos
+  (`public/*.png` logos such as GSoC, LFX, CNCF, HackerRank, Postman,
+  AsyncAPI and MeetYourClass), the app icons in `public/icons/` and
+  `public/pikachu.png` belong to their owners and appear here only to
+  refer to them.
+- **RogueFire's game assets** in `public/roguefire/` keep their own
+  licenses (mostly CC0, one CC-BY 3.0); see
+  [`ASSET_CREDITS.md`](ASSET_CREDITS.md) for each pack and its
+  attribution.
+
+The site's look is inspired by Windows 11 and Android. It is a fan-made
+portfolio, not affiliated with or endorsed by Microsoft or Google, and it
+uses no Microsoft or Google logos.

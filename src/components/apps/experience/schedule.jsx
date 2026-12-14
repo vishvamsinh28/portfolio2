@@ -37,9 +37,8 @@ export function Schedule() {
           >
             <MIcon name="back" />
           </Link>
-          <h1 className="flex items-center text-[22px] font-normal">
+          <h1 className="ml-1 flex items-center text-[22px] font-normal">
             {MONTH_NAMES[NOW % 12]}
-            <MIcon name="expand" className="text-ink-2" />
           </h1>
           <button
             type="button"

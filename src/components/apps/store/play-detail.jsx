@@ -1,5 +1,8 @@
+"use client";
+
 import { ProjectIcon } from "@/components/apps/project-icon";
 import { MIcon } from "@/components/os/m-icons";
+import { sharePage, useSnackbar } from "@/components/os/snackbar";
 import { DATA } from "@/data/resume";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,6 +16,7 @@ export function PlayDetail({ project, color }) {
     { value: project.category, label: "Category" },
     { value: site ? "Live" : "Source", label: "Open source" },
   ];
+  const [snackbar, show] = useSnackbar();
 
   return (
     <div className="lg:hidden">
@@ -24,9 +28,22 @@ export function PlayDetail({ project, color }) {
         >
           <MIcon name="back" />
         </Link>
-        <span aria-hidden className="ml-auto flex text-ink-2">
-          <span className="flex size-12 items-center justify-center"><MIcon name="search" className="size-[22px]" /></span>
-          <span className="flex size-12 items-center justify-center"><MIcon name="more" className="size-[22px]" /></span>
+        <span className="ml-auto flex text-ink-2">
+          <Link
+            href="/projects?search=1"
+            aria-label="Search apps & games"
+            className="m3-state flex size-12 items-center justify-center rounded-full"
+          >
+            <MIcon name="search" className="size-[22px]" />
+          </Link>
+          <button
+            type="button"
+            aria-label="Share"
+            onClick={() => sharePage({ title: project.title, path: `/work/${project.slug}` }, show)}
+            className="m3-state flex size-12 items-center justify-center rounded-full"
+          >
+            <MIcon name="more" className="size-[22px]" />
+          </button>
         </span>
       </div>
 
@@ -91,6 +108,7 @@ export function PlayDetail({ project, color }) {
           ))}
         </ul>
       </div>
+      {snackbar}
     </div>
   );
 }

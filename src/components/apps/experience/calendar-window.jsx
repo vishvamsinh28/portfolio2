@@ -8,7 +8,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
-const VIEWS = ["Day", "Week", "Month", "Year"];
+/* Roles run for months, so Month and Year are the views that show them. */
+const VIEWS = ["Month", "Year"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const FIRST = Math.min(...ROLES.map((role) => role.from));
 const NOW_YEAR = Math.floor(NOW / 12);
 
 /**
@@ -18,6 +21,8 @@ const NOW_YEAR = Math.floor(NOW / 12);
  * role in the details pane.
  */
 export function CalendarWindow() {
+  const [view, setView] = useState("Year");
+  const [month, setMonth] = useState(NOW); // months since year 0, for Month view
   const [year, setYear] = useState(NOW_YEAR);
   const [hidden, setHidden] = useState([]);
   const [openId, setOpenId] = useState(null);
@@ -27,9 +32,21 @@ export function CalendarWindow() {
   // Lanes keep a role on the same row in every month cell of the year.
   const lanes = visible.filter((role) => role.from <= year * 12 + 11 && role.to >= year * 12);
 
-  const canGo = (delta) => YEARS.includes(year + delta);
+  const canGo = (delta) =>
+    view === "Year" ? YEARS.includes(year + delta) : month + delta >= FIRST && month + delta <= NOW;
+  const go = (delta) => {
+    if (view === "Year") return setYear(year + delta);
+    setMonth(month + delta);
+    setYear(Math.floor((month + delta) / 12));
+  };
+  const openMonth = (index) => {
+    setMonth(index);
+    setYear(Math.floor(index / 12));
+    setView("Month");
+  };
   const select = (role) => {
     setOpenId(role.id);
+    if (view === "Month" && (month < role.from || month > role.to)) openMonth(role.to);
     if (Math.floor(role.to / 12) < year || Math.floor(role.from / 12) > year) {
       setYear(Math.floor(role.to / 12));
     }
@@ -102,14 +119,19 @@ export function CalendarWindow() {
       {/* Calendar surface */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-tl-lg border-l border-t border-white/[0.06] bg-[#272727]">
         <div className="flex h-12 shrink-0 items-center gap-1 px-3">
-          <ArrowButton label="Next year" disabled={!canGo(1)} onClick={() => setYear(year + 1)} up />
-          <ArrowButton label="Previous year" disabled={!canGo(-1)} onClick={() => setYear(year - 1)} />
-          <h2 key={year} className="doc-in ml-2 text-[20px] font-semibold tabular-nums">{year}</h2>
+          <ArrowButton label={`Next ${view.toLowerCase()}`} disabled={!canGo(1)} onClick={() => go(1)} up />
+          <ArrowButton label={`Previous ${view.toLowerCase()}`} disabled={!canGo(-1)} onClick={() => go(-1)} />
+          <h2 key={view + (view === "Year" ? year : month)} className="doc-in ml-2 text-[20px] font-semibold tabular-nums">
+            {view === "Year" ? year : `${MONTH_NAMES[month % 12]} ${Math.floor(month / 12)}`}
+          </h2>
 
           <div className="ml-auto flex h-8 items-center">
             <button
               type="button"
-              onClick={() => setYear(NOW_YEAR)}
+              onClick={() => {
+                setYear(NOW_YEAR);
+                setMonth(NOW);
+              }}
               className="mr-2 flex h-8 items-center gap-2 rounded-[4px] px-3 text-[13px] hover:bg-white/[0.06]"
             >
               <svg viewBox="0 0 16 16" className="size-4 fill-none stroke-current" strokeWidth="1.1">
@@ -119,23 +141,31 @@ export function CalendarWindow() {
               </svg>
               Today
             </button>
-            {VIEWS.map((view) => (
-              <span
-                key={view}
-                aria-current={view === "Year" || undefined}
+            {VIEWS.map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={view === name}
+                onClick={() => {
+                  if (name === "Month") setMonth(Math.min(NOW, Math.max(FIRST, year * 12 + (month % 12))));
+                  setView(name);
+                }}
                 className={cn(
-                  "relative flex h-8 items-center px-3 text-[13px]",
-                  view === "Year" ? "font-semibold text-ink" : "text-ink-2/60",
+                  "relative flex h-8 items-center rounded-[4px] px-3 text-[13px] hover:bg-white/[0.06]",
+                  view === name ? "font-semibold text-ink" : "text-ink-2",
                 )}
               >
-                {view}
-                {view === "Year" && <span className="absolute inset-x-3 bottom-0 h-[3px] rounded-full bg-tint" />}
-              </span>
+                {name}
+                {view === name && <span className="absolute inset-x-3 bottom-0 h-[3px] rounded-full bg-tint" />}
+              </button>
             ))}
           </div>
         </div>
 
         <div className="flex min-h-0 flex-1">
+          {view === "Month" ? (
+            <MonthView key={month} month={month} roles={visible} openId={openId} onSelect={select} />
+          ) : (
           <div key={year} className="doc-in grid min-w-0 flex-1 grid-cols-4 grid-rows-3 border-t border-white/[0.08]">
             {MONTH_NAMES.map((name, month) => {
               const index = year * 12 + month;
@@ -148,15 +178,18 @@ export function CalendarWindow() {
                     index > NOW && "bg-black/10",
                   )}
                 >
-                  <p
+                  <button
+                    type="button"
+                    onClick={() => openMonth(index)}
+                    disabled={index < FIRST || index > NOW}
                     className={cn(
-                      "mx-2 mb-2 flex items-center text-[13px]",
+                      "mx-1 mb-2 flex items-center rounded-[4px] px-1 text-[13px] enabled:hover:bg-white/[0.06] enabled:hover:text-ink",
                       today ? "font-semibold text-tint" : "text-ink-2",
                     )}
                   >
-                    {today && <span className="-ml-2 mr-1.5 h-4 w-[3px] rounded-full bg-tint" />}
+                    {today && <span className="-ml-1 mr-1.5 h-4 w-[3px] rounded-full bg-tint" />}
                     {name}
-                  </p>
+                  </button>
                   <div className="space-y-1">
                     {lanes.map((role) => {
                       if (index < role.from || index > role.to) return <div key={role.id} className="h-6" />;
@@ -190,6 +223,7 @@ export function CalendarWindow() {
               );
             })}
           </div>
+          )}
 
           {/* Details pane */}
           {open && (
@@ -290,6 +324,72 @@ function MiniMonth() {
             {i + 1}
           </span>
         ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * One month as Windows Calendar draws it: weekday headers and a six-week
+ * grid, each role an all-day bar across the days of the month it covers.
+ */
+function MonthView({ month, roles, openId, onSelect }) {
+  const year = Math.floor(month / 12);
+  const lead = new Date(year, month % 12, 1).getDay();
+  const days = new Date(year, (month % 12) + 1, 0).getDate();
+  const active = roles.filter((role) => month >= role.from && month <= role.to);
+  const weeks = Math.ceil((lead + days) / 7);
+
+  return (
+    <div className="doc-in flex min-w-0 flex-1 flex-col border-t border-white/[0.08]">
+      <div className="grid shrink-0 grid-cols-7">
+        {WEEKDAYS.map((day) => (
+          <span key={day} className="px-2 py-1.5 text-[12px] text-ink-2">{day}</span>
+        ))}
+      </div>
+      <div className="grid min-h-0 flex-1" style={{ gridTemplateRows: `repeat(${weeks}, minmax(0, 1fr))` }}>
+        {Array.from({ length: weeks }, (_, week) => {
+          const first = Math.max(1, week * 7 - lead + 1);
+          const last = Math.min(days, week * 7 - lead + 7);
+          return (
+            <div key={week} className="relative grid grid-cols-7 border-t border-white/[0.08]">
+              {Array.from({ length: 7 }, (_, col) => {
+                const date = week * 7 + col - lead + 1;
+                const inMonth = date >= 1 && date <= days;
+                return (
+                  <span
+                    key={col}
+                    className={cn(
+                      "border-r border-white/[0.08] px-2 pt-1.5 text-[12px] last:border-r-0",
+                      inMonth ? "text-ink-2" : "bg-black/10",
+                    )}
+                  >
+                    {inMonth && date}
+                  </span>
+                );
+              })}
+              {/* The roles, as bars over this week's days. */}
+              <div className="pointer-events-none absolute inset-x-0 top-7 grid grid-cols-7 gap-y-1">
+                {active.map((role) => (
+                  <button
+                    key={role.id}
+                    type="button"
+                    onClick={() => onSelect(role)}
+                    aria-label={`${role.company}, ${role.when}`}
+                    style={{
+                      gridColumn: `${((lead + first - 1) % 7) + 1} / ${((lead + last - 1) % 7) + 2}`,
+                      backgroundColor: `${role.color}${openId === role.id ? "66" : "38"}`,
+                      borderColor: role.color,
+                    }}
+                    className="pointer-events-auto mx-1 flex h-6 items-center truncate rounded-[3px] border-l-[3px] px-2 text-left text-[12px] text-white transition-[background-color,filter] hover:brightness-125"
+                  >
+                    {role.company.replace(/ \(.*\)/, "")}
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

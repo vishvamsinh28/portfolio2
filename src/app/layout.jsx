@@ -1,3 +1,4 @@
+import { AppLaunch } from "@/components/os/app-launch";
 import { MotionRoot } from "@/components/os/motion-root";
 import { GestureBar, StatusBar } from "@/components/os/status-bar";
 import { Taskbar } from "@/components/os/taskbar";
@@ -56,6 +57,7 @@ export default function RootLayout({ children }) {
           <main className="mx-auto flex min-h-[100dvh] w-full max-w-6xl flex-col px-4 pb-14 pt-[68px] sm:px-8 lg:pb-24 lg:pt-6">
             <div className="w-full lg:m-auto">{children}</div>
           </main>
+          <AppLaunch />
           <GestureBar />
           <Taskbar posts={recommended} />
         </MotionRoot>

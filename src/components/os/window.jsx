@@ -6,9 +6,20 @@ import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-/* When one window replaces another (Home → Gaming, a deep link), the new
-   one should simply be there, not zoom in again. */
+/* When one window replaces another (Home → Gaming, a deep link), or takes
+   over the frame app-launch.jsx drew on click, the new one should simply be
+   there, not zoom in again. */
 let lastWindowClosedAt = 0;
+let framesOnScreen = 0;
+
+/** Called by the launch frame while it's showing; returns its cleanup. */
+export function handOffWindow() {
+  framesOnScreen += 1;
+  return () => {
+    framesOnScreen -= 1;
+    lastWindowClosedAt = Date.now();
+  };
+}
 
 /**
  * A maximised Windows 11 app window: Mica title bar with the app's icon and
@@ -17,7 +28,7 @@ let lastWindowClosedAt = 0;
  */
 export function AppWindow({ title, icon, onClose, className, bar, barClassName, children }) {
   const router = useRouter();
-  const [fresh] = useState(() => Date.now() - lastWindowClosedAt > 500);
+  const [fresh] = useState(() => framesOnScreen === 0 && Date.now() - lastWindowClosedAt > 500);
   const [leaving, setLeaving] = useState(null); // null | "close" | "minimize"
 
   useFullscreenApp();
