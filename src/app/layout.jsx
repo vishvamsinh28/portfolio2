@@ -1,4 +1,5 @@
-import { StatusBar } from "@/components/os/status-bar";
+import { MotionRoot } from "@/components/os/motion-root";
+import { GestureBar, StatusBar } from "@/components/os/status-bar";
 import { Taskbar } from "@/components/os/taskbar";
 import { Wallpaper } from "@/components/os/wallpaper";
 import { getPosts } from "@/data/blog";
@@ -50,11 +51,14 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body className={cn("font-sans", roboto.variable, inter.variable)}>
         <Wallpaper />
-        <StatusBar />
-        <main className="mx-auto flex min-h-[100dvh] w-full max-w-6xl flex-col px-4 pb-14 pt-[68px] sm:px-8 lg:pb-24 lg:pt-6">
-          <div className="w-full lg:m-auto">{children}</div>
-        </main>
-        <Taskbar posts={recommended} />
+        <MotionRoot>
+          <StatusBar latestPost={recommended[0]} />
+          <main className="mx-auto flex min-h-[100dvh] w-full max-w-6xl flex-col px-4 pb-14 pt-[68px] sm:px-8 lg:pb-24 lg:pt-6">
+            <div className="w-full lg:m-auto">{children}</div>
+          </main>
+          <GestureBar />
+          <Taskbar posts={recommended} />
+        </MotionRoot>
         <Analytics />
       </body>
     </html>

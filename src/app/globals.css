@@ -25,6 +25,9 @@
     color-scheme: dark;
   }
 
+  /* Google's web apps stay Material inside a Windows window. Declared
+     after the desktop override below would lose to it, so it is repeated
+     with higher specificity. */
   @media (min-width: 1024px) {
     :root {
       --paper: 0 0% 13%; /* Mica base   #202020 */
@@ -41,6 +44,24 @@
       --radius-card: 8px;
       --radius-control: 4px;
     }
+  }
+
+  body .theme-material {
+    --paper: 225 15% 8%; /* surface      #111318 */
+    --surface: 220 11% 13%; /* container    #1d2024 */
+    --surface-2: 225 8% 17%; /* container-hi #282a2f */
+    --surface-3: 225 6% 21%; /* highest      #33353a */
+    --ink: 233 18% 90%; /* on-surface   #e2e2e9 */
+    --ink-2: 226 10% 79%; /* on-variant   #c4c6d0 */
+    --line: 225 7% 29%; /* outline-var  #44474f */
+    --tint: 217 89% 82%; /* primary      #a8c7fa */
+    --on-tint: 218 90% 23%; /* on-primary   #062e6f */
+    --tint-container: 218 90% 33%; /* #0842a0 */
+    --on-tint-container: 216 89% 91%; /* #d3e3fd */
+    --radius-card: 24px;
+    --radius-control: 9999px;
+    color-scheme: dark;
+      font-family: var(--font-roboto), Roboto, system-ui, sans-serif;
   }
 
   html,
@@ -82,6 +103,32 @@
       radial-gradient(45% 55% at 78% 30%, rgb(120 90 255 / 0.32), transparent 70%),
       radial-gradient(50% 60% at 20% 85%, rgb(0 140 200 / 0.35), transparent 70%),
       linear-gradient(160deg, #0a1730 0%, #0d2a5c 45%, #08142c 100%);
+    filter: hue-rotate(var(--wall-hue, 0deg));
+    transition: filter 0.6s ease;
+  }
+
+  /* Desktop context menu: "Show desktop icons" and the Refresh flicker. */
+  [data-desktop-icons] {
+    transition: opacity 0.15s;
+  }
+
+  body[data-hide-icons] [data-desktop-icons],
+  body[data-refreshing] [data-desktop-icons] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  body[data-refreshing] [data-desktop-icons] {
+    transition: none;
+  }
+
+  /* The Pixel home wallpaper: soft tonal shapes in the Material You hue. */
+  .pixel-wall {
+    background:
+      radial-gradient(70% 38% at 92% 6%, rgb(86 118 214 / 0.55), transparent 70%),
+      radial-gradient(60% 34% at 0% 26%, rgb(70 60 150 / 0.45), transparent 72%),
+      radial-gradient(90% 40% at 50% 108%, rgb(40 78 150 / 0.55), transparent 70%),
+      linear-gradient(180deg, #131a30 0%, #0e1118 55%, #0c0e14 100%);
   }
 
   /* A Material card on phones, a layered Fluent card on desktop. */
@@ -163,6 +210,120 @@
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+
+  .window-close {
+    animation: window-close 0.15s cubic-bezier(0.7, 0, 1, 0.5) both;
+  }
+
+  @keyframes window-close {
+    to {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+
+  /* Minimising drops the window toward the taskbar. */
+  .window-minimize {
+    transform-origin: 50% 100%;
+    animation: window-minimize 0.16s cubic-bezier(0.7, 0, 1, 0.5) both;
+  }
+
+  @keyframes window-minimize {
+    to {
+      opacity: 0;
+      transform: translateY(48px) scale(0.86);
+    }
+  }
+
+  /* Material state layer: a quick ink wash on press, soft on hover. */
+  .m3-state {
+    position: relative;
+    transition: background-color 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (hover: hover) {
+    .m3-state:hover {
+      background-color: rgb(255 255 255 / 0.06);
+    }
+  }
+
+  .m3-state:active {
+    background-color: rgb(255 255 255 / 0.12);
+    transition-duration: 0s;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Notepad's document face. */
+  .notepad-font,
+  .notepad-font :where(p, li, h1, h2, h3, h4, blockquote, td, th) {
+    font-family: Consolas, "Cascadia Mono", "SF Mono", Menlo, ui-monospace, monospace;
+  }
+
+  /* Fluent flyouts and menus: a short drop with a fade. */
+  .flyout-in {
+    animation: flyout-in 0.16s cubic-bezier(0, 0, 0, 1) both;
+  }
+
+  @keyframes flyout-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  /* A side pane sliding in from the right edge. */
+  .pane-in {
+    animation: pane-in 0.24s cubic-bezier(0, 0, 0, 1) both;
+  }
+
+  @keyframes pane-in {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+
+  /* Content swapping inside a window (tab, page, message). */
+  .doc-in {
+    animation: doc-in 0.22s cubic-bezier(0, 0, 0, 1) both;
+  }
+
+  @keyframes doc-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  /* A phone screen arriving: Material's emphasized-decelerate slide-up. */
+  .screen-enter {
+    animation: screen-enter 0.4s cubic-bezier(0.05, 0.7, 0.1, 1) both;
+  }
+
+  @keyframes screen-enter {
+    from {
+      opacity: 0;
+      transform: translateY(28px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .screen-enter {
+      animation: none;
     }
   }
 
@@ -411,7 +572,13 @@
 
   @media (prefers-reduced-motion: reduce) {
     .rise,
+    .screen-enter,
+    .flyout-in,
+    .doc-in,
+    .pane-in,
     .window-open,
+    .window-close,
+    .window-minimize,
     .arcade-float,
     .ludo-glow,
     .ludo-marker,

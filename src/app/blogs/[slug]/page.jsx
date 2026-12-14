@@ -1,8 +1,7 @@
-import { NotesApp } from "@/components/apps/notes-app";
-import { TopAppBar } from "@/components/os/top-app-bar";
+import { KeepNote } from "@/components/apps/blogs/keep";
+import { Notepad } from "@/components/apps/blogs/notepad";
 import { getPost, getPosts, getPostSlugs } from "@/data/blog";
 import { DATA } from "@/data/resume";
-import { formatDate } from "@/lib/utils";
 import { notFound } from "next/navigation";
 
 export function generateStaticParams() {
@@ -66,23 +65,8 @@ export default async function BlogPost({ params }) {
           }),
         }}
       />
-      <NotesApp posts={posts} initialSlug={post.slug} />
-
-      <TopAppBar title={title} backHref="/blogs" backLabel="Back to Blogs" />
-
-      <div className="mx-auto max-w-2xl px-1 pt-10 lg:hidden">
-        <h1 className="rise text-[30px] font-normal leading-[38px] [animation-delay:60ms] sm:text-[36px] sm:leading-[44px]">
-          {title}
-        </h1>
-        <p className="rise mt-2 text-subhead text-ink-2 [animation-delay:100ms]">
-          {formatDate(publishedAt)}
-        </p>
-
-        <article
-          className="prose prose-invert mt-7 max-w-none prose-headings:font-medium prose-a:text-tint prose-img:rounded-2xl"
-          dangerouslySetInnerHTML={{ __html: post.source }}
-        />
-      </div>
+      <Notepad posts={posts} initialSlug={post.slug} />
+      <KeepNote post={post} />
     </>
   );
 }

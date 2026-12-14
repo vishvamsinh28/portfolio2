@@ -15,6 +15,7 @@ export default function sitemap() {
     { path: "/arcade/taptap", priority: 0.6 },
     { path: "/blogs", priority: 0.8 },
     { path: "/experience", priority: 0.7 },
+    { path: "/mail", priority: 0.5 },
   ].map(({ path, priority }) => ({
     url: `${DATA.url}${path}`,
     lastModified: now,

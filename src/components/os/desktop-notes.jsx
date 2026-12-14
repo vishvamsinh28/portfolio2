@@ -14,6 +14,7 @@ function Note({ color, header, style, width, children }) {
       dragMomentum={false}
       whileDrag={{ scale: 1.02, zIndex: 40 }}
       style={{ ...style, width, background: color }}
+      data-no-menu
       className="pointer-events-auto absolute cursor-grab overflow-hidden rounded-lg shadow-[0_0_0_1px_rgba(0,0,0,.08),0_16px_32px_-8px_rgba(0,0,0,.55)] active:cursor-grabbing"
     >
       <div

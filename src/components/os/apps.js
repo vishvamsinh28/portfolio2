@@ -11,13 +11,7 @@ const ALL = {
   arcade: { href: "/arcade", label: "Arcade", title: "Arcade", icon: "arcade" },
   blogs: { href: "/blogs", label: "Blogs", title: "Blogs", icon: "blogs" },
   experience: { href: "/experience", label: "Experience", title: "Experience", icon: "experience" },
-  mail: {
-    href: `mailto:${DATA.contact.email}`,
-    label: "Mail",
-    title: "Mail",
-    icon: "mail",
-    external: true,
-  },
+  mail: { href: "/mail", label: "Mail", title: "Mail", icon: "mail" },
   github: { href: DATA.contact.social.GitHub.url, label: "GitHub", title: "GitHub", icon: "github", external: true },
   linkedin: { href: DATA.contact.social.LinkedIn.url, label: "LinkedIn", title: "LinkedIn", icon: "linkedin", external: true },
   x: { href: DATA.contact.social.X.url, label: "X", title: "X", icon: "x", external: true },
@@ -27,7 +21,7 @@ const ALL = {
 const pick = (...keys) => keys.map((key) => ({ key, ...ALL[key] }));
 
 /** Windows taskbar: pinned apps, Home (File Explorer) first. */
-export const TASKBAR_APPS = pick("files", "projects", "arcade", "blogs", "experience");
+export const TASKBAR_APPS = pick("files", "projects", "arcade", "blogs", "experience", "mail");
 
 /** Windows Start menu "Pinned" grid. */
 export const START_PINNED = pick(

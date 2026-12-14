@@ -15,21 +15,22 @@ import {
   RoguefireCard,
   RoguefireGame,
 } from "@/components/arcade/roguefire/roguefire-game";
-import { HeroCard } from "@/components/apps/store/hero-card";
-import { StoreDiscoverGrid } from "@/components/apps/store/store-grid";
+import { PlayStore } from "@/components/apps/store/play-store";
+import { StoreHome, StoreResults } from "@/components/apps/store/store-grid";
 import { StoreSidebar } from "@/components/apps/store/store-sidebar";
 import { StoreStory } from "@/components/apps/store/store-story";
 import { ArcadeBanner, ArcadeCard, TapTapGame } from "@/components/arcade/taptap/taptap-game";
 import { AppWindow } from "@/components/os/window";
 import { tileColor } from "@/lib/project-colors";
-import { cn } from "@/lib/utils";
+import { DATA } from "@/data/resume";
 import { AnimatePresence } from "framer-motion";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 /**
- * Projects as a store app. Phones get a card feed behind Material
- * segmented buttons; the desktop gets a Windows store-style window. The route
+ * Projects as a store app: the Play Store on phones, the Microsoft Store
+ * in a window on the desktop. The route
  * is the single source of truth — /projects, /arcade and /arcade/<game>
  * are real pages, every switch is a navigation, and refresh/back just
  * work.
@@ -63,54 +64,19 @@ export function ProjectsBoard({
 
   return (
     <>
-      {/* Phones get the Today stack behind a Projects/Arcade switch. */}
-      <div className="lg:hidden">
-        <div className="mx-auto mb-6 flex max-w-[320px] overflow-hidden rounded-full border border-[#8e9099]">
-          {[
-            { key: "projects", label: "Projects" },
-            { key: "arcade", label: "Arcade" },
-          ].map(({ key, label }, index) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => selectTab(key)}
-              aria-pressed={tab === key}
-              className={cn(
-                "flex h-10 flex-1 items-center justify-center gap-2 text-subhead font-medium transition-colors",
-                index > 0 && "border-l border-[#8e9099]",
-                tab === key ? "bg-[#3e4759] text-[#dae2f9]" : "text-ink",
-              )}
-            >
-              {tab === key && (
-                <svg viewBox="0 0 24 24" aria-hidden className="size-[18px] fill-current">
-                  <path d="m9.5 16.2-4.2-4.2-1.4 1.4 5.6 5.6 12-12-1.4-1.4z" />
-                </svg>
-              )}
-              {label}
-            </button>
-          ))}
-        </div>
-
-        {tab === "arcade" ? (
-          <div className="space-y-6">
+      <PlayStore
+        projects={projects}
+        section={tab}
+        onSection={selectTab}
+        games={
+          <>
             <RoguefireCard onPlay={() => openGame("roguefire")} />
             <LudoCard onPlay={() => openGame("ludo")} />
             <DodgerunCard onPlay={() => openGame("dodgerun")} />
             <ArcadeCard onPlay={() => openGame("taptap")} />
-          </div>
-        ) : (
-          <div className="space-y-6">
-            {projects.map((project, index) => (
-              <HeroCard
-                key={project.slug}
-                project={project}
-                color={tileColor(index)}
-                tall={index === 0}
-              />
-            ))}
-          </div>
-        )}
-      </div>
+          </>
+        }
+      />
 
       <StoreWindow
         projects={projects}
@@ -181,23 +147,53 @@ export function StoreWindow({
 
   return (
     <AppWindow
-      title={view === "arcade" ? "Arcade" : "Projects"}
-      icon={view === "arcade" ? "arcade" : "projects"}
+      title="Projects"
+      icon="projects"
+      barClassName="relative h-10"
+      bar={
+        <>
+          <span className="ml-3 text-[12px] text-white/90">Projects</span>
+          <label className="absolute left-1/2 top-1 flex h-8 w-[min(460px,38%)] -translate-x-1/2 items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.06] pl-4 pr-3 focus-within:border-tint focus-within:bg-[#1c1c1c]">
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search apps, games and more"
+              className="w-full bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-2"
+            />
+            <svg viewBox="0 0 16 16" className="size-3.5 shrink-0 fill-none stroke-ink-2" strokeWidth="1.500" strokeLinecap="round">
+              <circle cx="7" cy="7" r="4.500" />
+              <path d="m10.500 10.500 3 3" />
+            </svg>
+          </label>
+          <span className="flex-1" />
+          <Image
+            src={DATA.avatarUrl}
+            alt=""
+            width={48}
+            height={48}
+            className="mr-3 size-6 rounded-full object-cover"
+          />
+        </>
+      }
     >
       <StoreSidebar
-        query={query}
-        setQuery={setQuery}
-        view={view}
-        setView={selectView}
+        view={query ? null : view}
+        setView={(key) => {
+          setQuery("");
+          setOpen(null);
+          selectView(key);
+        }}
       />
 
       {/* The content layer: a lighter Mica sheet with a rounded corner. */}
       <div className="relative flex min-w-0 flex-1 overflow-hidden rounded-tl-lg border-l border-t border-white/[0.06] bg-[#272727]">
-      {view === "arcade" ? (
-        <div className="scroll-area min-w-0 flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-[1160px] px-12 pb-16 pt-8">
-            <h1 className="text-[28px] font-semibold leading-9">Arcade</h1>
-            <p className="mt-2 text-subhead text-ink-2">
+      {query ? (
+        <StoreResults projects={projects} query={query} onOpenStory={openStory} />
+      ) : view === "arcade" ? (
+        <div className="doc-in scroll-area min-w-0 flex-1 overflow-y-auto">
+          <div className="mx-auto max-w-[1280px] px-8 pb-16 pt-6">
+            <h1 className="text-[28px] font-semibold leading-9">Gaming</h1>
+            <p className="mt-2 text-[14px] text-ink-2">
               Built for this site. No ads, no installs. Best scores live in
               your browser.
             </p>
@@ -210,11 +206,7 @@ export function StoreWindow({
           </div>
         </div>
       ) : (
-        <StoreDiscoverGrid
-          projects={projects}
-          query={query}
-          onOpenStory={openStory}
-        />
+        <StoreHome projects={projects} onOpenStory={openStory} />
       )}
 
       {/* initial={false}: a story open on first paint (deep link) renders

@@ -1,7 +1,8 @@
 "use client";
 
 import { isOn, START_PINNED, TASKBAR_APPS } from "@/components/os/apps";
-import { FluentIcon, Glyph, StartGlyph } from "@/components/os/system-icons";
+import { LockScreen } from "@/components/os/lock-screen";
+import { FluentIcon, StartGlyph } from "@/components/os/system-icons";
 import { CalendarFlyout, QuickSettings, useDismiss } from "@/components/os/tray-flyouts";
 import { useBattery } from "@/components/os/use-system-status";
 import { DATA } from "@/data/resume";
@@ -22,6 +23,8 @@ export function Taskbar({ posts = [] }) {
   const battery = useBattery();
   const [panel, setPanel] = useState(null); // null | start | quick | calendar
   const [focusSearch, setFocusSearch] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const unlock = useCallback(() => setLocked(false), []);
   const [settings, setSettings] = useState({
     wifi: true,
     bluetooth: true,
@@ -82,9 +85,20 @@ export function Taskbar({ posts = [] }) {
         />
       )}
 
+      <AnimatePresence>{locked && <LockScreen onUnlock={unlock} />}</AnimatePresence>
+
       <AnimatePresence>
         {panel === "start" && (
-          <StartMenu key="start" posts={posts} autoFocus={focusSearch} onClose={close} />
+          <StartMenu
+            key="start"
+            posts={posts}
+            autoFocus={focusSearch}
+            onClose={close}
+            onLock={() => {
+              setPanel(null);
+              setLocked(true);
+            }}
+          />
         )}
         {panel === "quick" && (
           <QuickSettings
@@ -249,8 +263,10 @@ function TaskButton({ href, label, active, pressed, onClick, children, ...rest }
 /* Start                                                              */
 /* ---------------------------------------------------------------- */
 
-function StartMenu({ posts, autoFocus, onClose }) {
+function StartMenu({ posts, autoFocus, onClose, onLock }) {
   const [query, setQuery] = useState("");
+  const [allApps, setAllApps] = useState(false);
+  const [power, setPower] = useState(false);
   const panelRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -291,57 +307,91 @@ function StartMenu({ posts, autoFocus, onClose }) {
         </label>
       </div>
 
-      <div className="px-8 pt-6">
-        <h2 className="px-3 text-[14px] font-semibold">Pinned</h2>
-        {apps.length ? (
-          <ul className="mt-3 grid grid-cols-6">
-            {apps.map((app) => (
-              <li key={app.key}>
-                <Link
-                  href={app.href}
-                  onClick={onClose}
-                  {...(app.external && { target: "_blank", rel: "noopener noreferrer" })}
-                  className="flex h-[84px] flex-col items-center justify-center gap-2 rounded-[4px] transition-colors hover:bg-white/[0.06] active:bg-white/[0.04]"
-                >
-                  <FluentIcon name={app.icon} className="size-8" />
-                  <span className="max-w-full truncate px-1 text-[12px] text-white/90">
+      {allApps && !q ? (
+        <div key="all" className="doc-in px-8 pb-6 pt-6">
+          <div className="flex items-center justify-between px-3">
+            <h2 className="text-[14px] font-semibold">All</h2>
+            <StartChip onClick={() => setAllApps(false)} back>
+              Back
+            </StartChip>
+          </div>
+          <ul className="scroll-area mt-3 h-[292px] overflow-y-auto">
+            {[...START_PINNED]
+              .sort((a, b) => a.title.localeCompare(b.title))
+              .map((app, index, list) => (
+                <li key={app.key}>
+                  {app.title[0] !== list[index - 1]?.title[0] && (
+                    <p className="flex h-9 items-center px-4 text-[14px] font-semibold">{app.title[0]}</p>
+                  )}
+                  <Link
+                    href={app.href}
+                    onClick={onClose}
+                    {...(app.external && { target: "_blank", rel: "noopener noreferrer" })}
+                    className="flex h-10 items-center gap-4 rounded-[4px] px-3 text-[13px] transition-colors hover:bg-white/[0.06]"
+                  >
+                    <FluentIcon name={app.icon} className="size-6" />
                     {app.title}
-                  </span>
-                </Link>
-              </li>
-            ))}
+                  </Link>
+                </li>
+              ))}
           </ul>
-        ) : (
-          <p className="px-3 py-6 text-[13px] text-white/60">No apps match “{query}”.</p>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div key="pinned" className="doc-in">
+          <div className="px-8 pt-6">
+            <div className="flex items-center justify-between px-3">
+              <h2 className="text-[14px] font-semibold">Pinned</h2>
+              {!q && <StartChip onClick={() => setAllApps(true)}>All</StartChip>}
+            </div>
+            {apps.length ? (
+              <ul className="mt-3 grid grid-cols-6">
+                {apps.map((app) => (
+                  <li key={app.key}>
+                    <Link
+                      href={app.href}
+                      onClick={onClose}
+                      {...(app.external && { target: "_blank", rel: "noopener noreferrer" })}
+                      className="flex h-[84px] flex-col items-center justify-center gap-2 rounded-[4px] transition-[background-color,transform] hover:bg-white/[0.06] active:scale-95 active:bg-white/[0.04]"
+                    >
+                      <FluentIcon name={app.icon} className="size-8" />
+                      <span className="max-w-full truncate px-1 text-[12px] text-white/90">{app.title}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="px-3 py-6 text-[13px] text-white/60">No apps match “{query}”.</p>
+            )}
+          </div>
 
-      <div className="px-8 pb-6 pt-5">
-        <h2 className="px-3 text-[14px] font-semibold">Recommended</h2>
-        <ul className="mt-2 grid grid-cols-2 gap-x-2">
-          {recommended.map((post) => (
-            <li key={post.slug}>
-              <Link
-                href={`/blogs/${post.slug}`}
-                onClick={onClose}
-                className="flex items-center gap-3 rounded-[4px] px-3 py-2 transition-colors hover:bg-white/[0.06]"
-              >
-                <FluentIcon name="blogs" className="size-8 shrink-0" />
-                <span className="min-w-0 leading-tight">
-                  <span className="block truncate text-[12px]">{post.title}</span>
-                  <span className="mt-0.5 block text-[12px] text-white/60">
-                    {new Date(post.publishedAt).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                    })}
-                  </span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
+          <div className="px-8 pb-6 pt-5">
+            <h2 className="px-3 text-[14px] font-semibold">Recommended</h2>
+            <ul className="mt-2 grid grid-cols-2 gap-x-2">
+              {recommended.map((post) => (
+                <li key={post.slug}>
+                  <Link
+                    href={`/blogs/${post.slug}`}
+                    onClick={onClose}
+                    className="flex items-center gap-3 rounded-[4px] px-3 py-2 transition-colors hover:bg-white/[0.06]"
+                  >
+                    <FluentIcon name="blogs" className="size-8 shrink-0" />
+                    <span className="min-w-0 leading-tight">
+                      <span className="block truncate text-[12px]">{post.title}</span>
+                      <span className="mt-0.5 block text-[12px] text-white/60">
+                        {new Date(post.publishedAt).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
 
       <div className="flex h-16 items-center justify-between border-t border-white/[0.08] bg-black/20 px-12">
         <Link
@@ -358,15 +408,60 @@ function StartMenu({ posts, autoFocus, onClose }) {
           />
           <span className="text-[12px]">{DATA.name}</span>
         </Link>
-        <a
-          href={`mailto:${DATA.contact.email}`}
-          aria-label="Email me"
-          className="flex size-10 items-center justify-center rounded-[4px] text-white/85 transition-colors hover:bg-white/[0.06]"
-        >
-          <Glyph name="mail" className="size-[18px]" />
-        </a>
+        <div className="relative">
+          {power && (
+            <ul className="flyout-in absolute bottom-12 right-0 w-40 rounded-lg border border-white/[0.08] bg-[#2c2c2c] p-1 text-[13px] shadow-[0_8px_24px_rgba(0,0,0,.45)]">
+              <li>
+                <button type="button" onClick={onLock} className="flex h-8 w-full items-center rounded-[4px] px-3 hover:bg-white/[0.07]">
+                  Lock
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => window.location.reload()} className="flex h-8 w-full items-center rounded-[4px] px-3 hover:bg-white/[0.07]">
+                  Restart
+                </button>
+              </li>
+            </ul>
+          )}
+          <button
+            type="button"
+            aria-label="Power"
+            aria-expanded={power}
+            onClick={() => setPower(!power)}
+            className={cn(
+              "flex size-10 items-center justify-center rounded-[4px] text-white/85 transition-colors hover:bg-white/[0.06]",
+              power && "bg-white/[0.06]",
+            )}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden className="size-4 fill-none stroke-current" strokeWidth="1.200" strokeLinecap="round">
+              <path d="M8 1.500v6M4.600 3.600a5.500 5.500 0 1 0 6.800 0" />
+            </svg>
+          </button>
+        </div>
       </div>
     </motion.section>
+  );
+}
+
+function StartChip({ onClick, back = false, children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex h-7 items-center gap-2 rounded-[4px] border border-white/[0.08] bg-white/[0.06] px-2.5 text-[12px] transition-colors hover:bg-white/[0.1]"
+    >
+      {back && <ChevronGlyph className="rotate-180" />}
+      {children}
+      {!back && <ChevronGlyph />}
+    </button>
+  );
+}
+
+function ChevronGlyph({ className }) {
+  return (
+    <svg viewBox="0 0 6 10" aria-hidden className={cn("h-2 w-[5px] fill-none stroke-current", className)} strokeWidth="1.300" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m1 1 4 4-4 4" />
+    </svg>
   );
 }
 

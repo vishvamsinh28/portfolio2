@@ -1,125 +1,109 @@
 "use client";
 
 import { ProjectIcon } from "@/components/apps/project-icon";
-import { Icons } from "@/components/icons";
-import { cn } from "@/lib/utils";
+import { DATA } from "@/data/resume";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import Link from "next/link";
-import { isLive, primaryLink, ZOOM_RIGHT } from "./store-utils";
 
-/** The store window's full-window project story. */
+/** A project's product page in the store window. */
 export function StoreStory({ project, color, onClose }) {
-  const live = isLive(project);
-  const href = primaryLink(project);
+  const site = project.links.find((link) => link.type === "website");
+  const source = project.links.find((link) => link.type === "github");
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.98 }}
-      transition={{ duration: 0.2 }}
-      className="absolute inset-0 z-20 flex bg-[#202020]"
+      initial={{ opacity: 0, x: 32 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 32, transition: { duration: 0.14 } }}
+      transition={{ duration: 0.24, ease: [0, 0, 0, 1] }}
+      className="scroll-area absolute inset-0 z-20 overflow-y-auto bg-[#272727]"
     >
-      <div className="relative w-[46%] shrink-0 overflow-hidden">
-        <Image
-          src={project.image}
-          alt=""
-          fill
-          sizes="46vw"
-          className={cn(
-            "object-cover",
-            ZOOM_RIGHT.has(project.slug) ? "object-right-top" : "object-top",
-          )}
-        />
-        <span
-          aria-hidden
-          className="absolute inset-0"
-          style={{
-            background: `linear-gradient(180deg, ${color}d9 0%, ${color}66 38%, rgba(8,8,10,.92) 100%)`,
-          }}
-        />
+      <div className="mx-auto max-w-[1280px] px-8 pb-16 pt-3">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Back"
+          className="flex h-8 w-10 items-center justify-center rounded-[4px] text-ink hover:bg-white/[0.06]"
+        >
+          <svg viewBox="0 0 16 16" className="size-4 fill-none stroke-current" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M14 8H2.500M7 3.500 2.500 8 7 12.500" />
+          </svg>
+        </button>
 
-        <div className="absolute left-10 top-16 max-w-[400px]">
-          <p className="text-foot font-semibold text-white/80">Featured</p>
-          <h2 className="mt-2.5 text-[34px] font-semibold leading-[1.15] text-white">
-            {project.tagline}
-          </h2>
-        </div>
+        <div className="mt-3 flex items-start gap-4">
+          {/* Summary card */}
+          <aside className="sticky top-3 w-[300px] shrink-0 rounded-lg bg-white/[0.05] p-6 text-center shadow-[inset_0_0_0_1px_rgba(255,255,255,.06)]">
+            <ProjectIcon project={project} color={color} className="mx-auto size-32 text-[52px] shadow-[0_10px_28px_rgba(0,0,0,.4)]" />
+            <h1 className="mt-5 text-[24px] font-semibold leading-8">{project.title}</h1>
+            <p className="mt-1 text-[14px] text-tint">{DATA.name}</p>
 
-        <div className="absolute inset-x-8 bottom-8 flex items-center gap-3.5 rounded-lg bg-black/30 p-4 shadow-[inset_0_0_0_.5px_rgba(255,255,255,.12)] backdrop-blur-xl">
-          <ProjectIcon
-            project={project}
-            color={color}
-            className="size-12 shrink-0 text-headline"
-          />
-          <span className="min-w-0 flex-1 leading-tight">
-            <span className="block truncate text-headline text-white">
-              {project.title}
-            </span>
-            <span className="mt-0.5 block text-foot text-white/70">
-              {project.category}
-            </span>
-          </span>
-          <Link
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="shrink-0 rounded-[4px] bg-tint px-5 py-1.5 text-[13px] font-semibold text-on-tint transition-opacity hover:opacity-90"
-          >
-            {live ? "Get" : "Code"}
-          </Link>
-        </div>
-      </div>
+            <dl className="mt-5 flex divide-x divide-white/[0.08] text-center">
+              <div className="flex-1">
+                <dd className="text-[16px] font-semibold">{project.technologies.length}</dd>
+                <dt className="text-[12px] text-ink-2">Technologies</dt>
+              </div>
+              <div className="flex-1">
+                <dd className="truncate px-1 text-[16px] font-semibold">{project.category}</dd>
+                <dt className="text-[12px] text-ink-2">Category</dt>
+              </div>
+            </dl>
 
-      <div className="scroll-area min-w-0 flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-[660px] px-12 py-24">
-          <p className="text-[17px] leading-[1.8] text-ink-2">
-            <strong className="font-semibold text-ink">
-              {project.title}.
-            </strong>{" "}
-            {project.description}
-          </p>
-          <p className="mt-7 text-[17px] leading-[1.8] text-ink-2">
-            <strong className="font-semibold text-ink">Under the hood:</strong>{" "}
-            {project.technologies.join(" · ")}.
-          </p>
+            {(site ?? source) && (
+              <a
+                href={(site ?? source).href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 flex h-10 items-center justify-center rounded-[4px] bg-tint text-[14px] font-semibold text-on-tint transition-colors hover:bg-tint/90"
+              >
+                {site ? "Open" : "View code"}
+              </a>
+            )}
+            {site && source && (
+              <a
+                href={source.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 flex h-8 items-center justify-center rounded-[4px] border border-white/[0.09] bg-white/[0.06] text-[13px] transition-colors hover:bg-white/[0.09]"
+              >
+                View code
+              </a>
+            )}
+            <p className="mt-4 text-[12px] text-ink-2">Free · Open source</p>
+          </aside>
 
-          <div className="mt-9 flex flex-wrap gap-2">
-            {project.links.map(({ type, href: url }) => {
-              const Icon = type === "github" ? Icons.github : Icons.globe;
-              return (
-                <Link
-                  key={url}
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-[4px] bg-tint px-4 py-1.5 text-[13px] font-semibold text-on-tint transition-opacity hover:opacity-90"
-                >
-                  <Icon className="size-3.5" />
-                  {type === "github" ? "Source" : "Live site"}
-                </Link>
-              );
-            })}
+          <div className="min-w-0 flex-1 space-y-4">
+            <Section title="Screenshots">
+              <div className="relative aspect-[16/9] overflow-hidden rounded-md bg-black/20">
+                <Image src={project.image} alt={`${project.title} screenshot`} fill sizes="900px" className="object-cover object-top" />
+              </div>
+            </Section>
+
+            <Section title="Description">
+              <p className="text-[14px] font-semibold">{project.tagline}</p>
+              <p className="mt-2 max-w-[780px] text-[14px] leading-[22px] text-ink/85">{project.description}</p>
+            </Section>
+
+            <Section title="Built with">
+              <ul className="flex flex-wrap gap-1.5">
+                {project.technologies.map((technology) => (
+                  <li key={technology} className="rounded-[4px] border border-white/[0.08] bg-white/[0.05] px-3 py-1 text-[13px] text-ink/90">
+                    {technology}
+                  </li>
+                ))}
+              </ul>
+            </Section>
           </div>
         </div>
       </div>
-
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Close story"
-        className="absolute right-4 top-4 z-10 flex size-9 items-center justify-center rounded-[4px] bg-[#2b2b2b]/90 text-white backdrop-blur-xl transition-colors hover:bg-[#3a3a3a]"
-      >
-        <svg
-          viewBox="0 0 14 14"
-          className="size-3.5 fill-none stroke-current"
-          strokeWidth="2"
-          strokeLinecap="round"
-        >
-          <path d="M2 2l10 10M12 2 2 12" />
-        </svg>
-      </button>
     </motion.div>
+  );
+}
+
+function Section({ title, children }) {
+  return (
+    <section className="rounded-lg bg-white/[0.05] p-5 shadow-[inset_0_0_0_1px_rgba(255,255,255,.06)]">
+      <h2 className="mb-4 text-[16px] font-semibold">{title}</h2>
+      {children}
+    </section>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { M_PATHS } from "@/components/os/m-icons";
 import { useId } from "react";
 
 /**
@@ -33,38 +34,11 @@ const GLYPHS = {
       d="M3.5 7.2c0-1 .8-1.7 1.7-1.7h4l2 2.2h7.6c1 0 1.7.8 1.7 1.7v8.4c0 1-.8 1.7-1.7 1.7H5.2c-1 0-1.7-.8-1.7-1.7z"
     />
   ),
-  projects: (
-    <g {...STROKE}>
-      <path d="M12 3 4 7.4v9.2L12 21l8-4.4V7.4z" />
-      <path d="m4 7.4 8 4.4 8-4.4M12 11.8V21" />
-    </g>
-  ),
-  arcade: (
-    <g {...STROKE}>
-      <path d="M7.2 7h9.6a4.2 4.2 0 0 1 4 3l1 3.8a2.6 2.6 0 0 1-4.4 2.4L15.6 14H8.4l-1.8 2.2a2.6 2.6 0 0 1-4.4-2.4l1-3.8a4.2 4.2 0 0 1 4-3z" />
-      <path d="M8 9.4v2.8M6.6 10.8h2.8" />
-      <circle cx="15.6" cy="10" r=".4" fill="currentColor" />
-      <circle cx="17.2" cy="11.6" r=".4" fill="currentColor" />
-    </g>
-  ),
-  blogs: (
-    <g {...STROKE}>
-      <path d="M6.5 3h7.2L19 8.3v11a1.7 1.7 0 0 1-1.7 1.7H6.5a1.7 1.7 0 0 1-1.7-1.7V4.7C4.8 3.8 5.6 3 6.5 3z" />
-      <path d="M13.5 3v5.4H19M8.5 12.5h7M8.5 16h5" />
-    </g>
-  ),
-  experience: (
-    <g {...STROKE}>
-      <rect x="3.5" y="7" width="17" height="12.5" rx="2" />
-      <path d="M9 7V5.4c0-.8.6-1.4 1.4-1.4h3.2c.8 0 1.4.6 1.4 1.4V7M3.5 12.2h17M12 11v2.4" />
-    </g>
-  ),
-  mail: (
-    <g {...STROKE}>
-      <rect x="3" y="5.5" width="18" height="13" rx="2" />
-      <path d="m3.8 7 8.2 6 8.2-6" />
-    </g>
-  ),
+  projects: <path fill="currentColor" d={M_PATHS.play} />,
+  arcade: <path fill="currentColor" d={M_PATHS.games} />,
+  blogs: <path fill="currentColor" d={M_PATHS.bulb} />,
+  experience: <path fill="currentColor" d={M_PATHS.event} />,
+  mail: <path fill="currentColor" d={M_PATHS.mail} />,
   github: (
     <path
       fill="currentColor"
@@ -151,12 +125,21 @@ const FLUENT = {
     );
   },
   projects: function Projects() {
+    const id = useIds("bag");
     return (
       <>
-        <path d="M24 5 7 14.5l17 9.5 17-9.5z" fill="#7fd6ff" />
-        <path d="M7 14.5v19L24 43V24z" fill="#1a8cff" />
-        <path d="M41 14.5v19L24 43V24z" fill="#0058c4" />
-        <path d="M24 24v19" stroke="#ffffff" strokeOpacity=".25" />
+        <defs>
+          <linearGradient id={id.bag} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#35b6ff" />
+            <stop offset="1" stopColor="#0a5fd6" />
+          </linearGradient>
+        </defs>
+        <path d="M17 15v-3a7 7 0 0 1 14 0v3" fill="none" stroke="#9adcff" strokeWidth="3" strokeLinecap="round" />
+        <path d="M6 16a3 3 0 0 1 3-3h30a3 3 0 0 1 3 3v22a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5z" fill={`url(#${id.bag})`} />
+        <rect x="16.500" y="20.500" width="6.500" height="6.500" rx="1" fill="#fff" />
+        <rect x="25" y="20.500" width="6.500" height="6.500" rx="1" fill="#fff" fillOpacity=".85" />
+        <rect x="16.500" y="29" width="6.500" height="6.500" rx="1" fill="#fff" fillOpacity=".85" />
+        <rect x="25" y="29" width="6.500" height="6.500" rx="1" fill="#fff" fillOpacity=".7" />
       </>
     );
   },
@@ -181,11 +164,21 @@ const FLUENT = {
     );
   },
   blogs: function Blogs() {
+    const id = useIds("pad");
     return (
       <>
-        <path d="M11 4h18l10 10v28a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#f4f7fb" />
-        <path d="M29 4v8a2 2 0 0 0 2 2h8z" fill="#b9d3f0" />
-        <path d="M15 22h18M15 28h18M15 34h11" stroke="#2f80d1" strokeWidth="2.4" strokeLinecap="round" />
+        <defs>
+          <linearGradient id={id.pad} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#8fdcff" />
+            <stop offset="1" stopColor="#3aa0f0" />
+          </linearGradient>
+        </defs>
+        <rect x="8" y="7" width="32" height="37" rx="4" fill={`url(#${id.pad})`} />
+        <rect x="12" y="13" width="24" height="27" rx="2" fill="#f7fbff" />
+        <path d="M16 20h16M16 26h16M16 32h10" stroke="#5b8fc4" strokeWidth="2" strokeLinecap="round" />
+        {[15, 21, 27, 33].map((x) => (
+          <rect key={x} x={x - 1.5} y="3" width="3" height="8" rx="1.500" fill="#4a5568" />
+        ))}
       </>
     );
   },

@@ -56,6 +56,7 @@ export function DesktopFiles() {
     <>
       <div
         aria-hidden
+        data-desktop-icons
         className="pointer-events-none fixed inset-0 z-10 hidden xl:block"
       >
         <p className="absolute right-[350px] top-[100px] font-mono text-cap1 italic text-white/45">
@@ -80,7 +81,8 @@ export function DesktopFiles() {
               if (!moved) setOpen(file);
             }}
             style={file.style}
-            className="pointer-events-auto absolute flex w-24 cursor-grab flex-col items-center gap-1.5 rounded-[4px] border border-transparent p-1.5 transition-colors hover:border-white/20 hover:bg-white/[0.1] active:cursor-grabbing"
+            data-no-menu
+      className="pointer-events-auto absolute flex w-24 cursor-grab flex-col items-center gap-1.5 rounded-[4px] border border-transparent p-1.5 transition-colors hover:border-white/20 hover:bg-white/[0.1] active:cursor-grabbing"
           >
             <FileGlyph file={file} />
             <span className="px-1 text-[12px] text-white [text-shadow:0_1px_2px_rgba(0,0,0,.8)]">

@@ -39,7 +39,7 @@ export function PixelHome() {
         if (start == null) return;
         if (start - event.changedTouches[0].clientY > 70) setDrawer("browse");
       }}
-      className="fixed inset-0 flex flex-col overflow-hidden bg-[radial-gradient(120%_70%_at_50%_0%,#1b2440_0%,#111318_60%)] px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-12 lg:hidden"
+      className="fixed inset-0 flex flex-col overflow-hidden pixel-wall px-4 pb-[max(28px,env(safe-area-inset-bottom))] pt-12 lg:hidden"
     >
       <AtAGlance />
 
@@ -63,16 +63,24 @@ export function PixelHome() {
         ))}
       </ul>
 
+      {/* The search bar: no label, just the glyphs, like the real one. */}
       <button
         type="button"
+        aria-label="Search apps"
         onClick={() => setDrawer("search")}
-        className="rise mt-4 flex h-14 shrink-0 items-center gap-3 rounded-full bg-surface-2 px-5 text-left text-body text-ink-2 [animation-delay:220ms]"
+        className="rise mt-4 flex h-[52px] shrink-0 items-center justify-between rounded-full bg-surface-2 px-4 text-ink-2 transition-transform duration-150 active:scale-[0.98] [animation-delay:220ms]"
       >
         <SearchGlyph className="size-6 text-tint" />
-        <span className="flex-1">Search apps</span>
-        <svg viewBox="0 0 24 24" aria-hidden className="size-6 fill-current text-ink-2">
-          <path d="M12 14.5a3 3 0 0 0 3-3v-6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3a.8.8 0 0 1 1.6 0 6.9 6.9 0 0 1-6.1 6.8V21h-1.6v-2.7a6.9 6.9 0 0 1-6.1-6.8.8.8 0 0 1 1.6 0 5.3 5.3 0 0 0 10.6 0z" />
-        </svg>
+        <span className="flex items-center gap-4">
+          <svg viewBox="0 0 24 24" aria-hidden className="size-6 fill-current">
+            <path d="M12 14.500a3 3 0 0 0 3-3v-6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.300-3a.800.800 0 0 1 1.600 0 6.900 6.900 0 0 1-6.100 6.800V21h-1.600v-2.700a6.900 6.900 0 0 1-6.100-6.800.800.800 0 0 1 1.600 0 5.300 5.300 0 0 0 10.600 0z" />
+          </svg>
+          <svg viewBox="0 0 24 24" aria-hidden className="size-6 fill-none stroke-current" strokeWidth="2" strokeLinecap="round">
+            <path d="M4 9V7a3 3 0 0 1 3-3h2M15 4h2a3 3 0 0 1 3 3v2M4 15v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-.5" />
+            <circle cx="12" cy="12" r="3" />
+            <circle cx="18.500" cy="13" r=".5" fill="currentColor" />
+          </svg>
+        </span>
       </button>
 
       <AnimatePresence>

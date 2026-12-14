@@ -1,5 +1,4 @@
 import { ProjectsBoard } from "@/components/apps/projects-board";
-import { AppShell } from "@/components/os/app-shell";
 import { DATA } from "@/data/resume";
 
 export const metadata = {
@@ -11,8 +10,8 @@ export const metadata = {
 /** The games shelf: the store opened on its Arcade section. */
 export default function ArcadePage() {
   return (
-    <AppShell title="Projects" hideHeader>
+    <>
       <ProjectsBoard projects={DATA.projects} initialSection="arcade" />
-    </AppShell>
+    </>
   );
 }

@@ -1,5 +1,4 @@
 import { ProjectsBoard } from "@/components/apps/projects-board";
-import { AppShell } from "@/components/os/app-shell";
 import { DATA } from "@/data/resume";
 
 export const metadata = {
@@ -9,8 +8,8 @@ export const metadata = {
 
 export default function ProjectsPage() {
   return (
-    <AppShell title="Projects" hideHeader>
+    <>
       <ProjectsBoard projects={DATA.projects} />
-    </AppShell>
+    </>
   );
 }
