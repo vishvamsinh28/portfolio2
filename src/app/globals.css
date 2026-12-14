@@ -1,0 +1,352 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* iOS dark-mode system palette. */
+    --paper: 240 4% 10%;
+    --ink: 0 0% 96%;
+    --ink-2: 240 6% 64%;
+    --line: 240 4% 18%;
+    --tint: 211 100% 52%;
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+
+  /* Plain paper. No grid, no borders, nothing behind the content. */
+  body {
+    @apply bg-paper text-ink antialiased;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: hsl(var(--tint) / 0.22);
+  }
+}
+
+@layer components {
+  /* The desktop: the same flat system colour as the phone. */
+  .desktop-bg {
+    background: hsl(var(--paper));
+  }
+
+  .card {
+    @apply rounded-2xl bg-[#1c1c1e]/80 backdrop-blur-xl;
+    box-shadow:
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.08),
+      0 18px 40px -22px rgb(0 0 0 / 0.7);
+  }
+
+  /* Dock and window chrome. */
+  .frost {
+    background: rgba(255, 255, 255, 0.74);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 1px 2px rgb(0 0 0 / 0.05),
+      0 22px 50px -18px rgb(0 0 0 / 0.32);
+  }
+
+  .menu-item {
+    @apply flex h-7 items-center gap-1 px-2.5;
+  }
+
+  .ios-label {
+    text-shadow: 0 1px 3px rgb(0 0 0 / 0.45);
+  }
+
+  .hero-shadow {
+    text-shadow:
+      0 1px 2px rgb(0 20 50 / 0.28),
+      0 4px 26px rgb(0 25 70 / 0.5);
+  }
+
+  .rise {
+    animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /*
+   * Arcade surfaces. Holding a side of the screen is a control, not a
+   * gesture at text: `select-none` alone still lets iOS raise the
+   * long-press callout and magnifier, so the whole subtree opts out of
+   * the callout too. touch-action/overscroll stay on the root only —
+   * menus inside re-enable vertical panning to scroll on short screens.
+   */
+  .game-surface,
+  .game-surface * {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .game-surface {
+    touch-action: none;
+    overscroll-behavior: none;
+  }
+
+  /*
+   * Older WebKit can still raise the magnifier over a select-none
+   * element when an ancestor (the page behind the overlay) allows
+   * selection, so the whole document opts out while a game is open.
+   */
+  html:has(.game-surface),
+  html:has(.game-surface) body {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    overscroll-behavior: none;
+  }
+
+  /* Ledges drifting on the arcade banner. */
+  .arcade-float {
+    animation: arcade-float 3.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes arcade-float {
+    from {
+      transform: translateY(-5px);
+    }
+    to {
+      transform: translateY(5px);
+    }
+  }
+
+  /*
+   * Ludo. Pieces are absolutely placed tokens whose resting
+   * transform React owns; the runtime animates journeys on the element
+   * directly. The short transition eases the shuffle when a stack
+   * gains or loses a member — the animator switches it off mid-flight.
+   */
+  .ludo-piece {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: center;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .ludo-glow {
+    animation: ludo-glow 1.05s ease-in-out infinite;
+  }
+
+  @keyframes ludo-glow {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 0.95;
+    }
+    50% {
+      transform: scale(1.16);
+      opacity: 0.5;
+    }
+  }
+
+  .ludo-marker {
+    animation: ludo-marker 1.2s ease-in-out infinite;
+  }
+
+  @keyframes ludo-marker {
+    0%,
+    100% {
+      transform: scale(0.9);
+      opacity: 0.55;
+    }
+    50% {
+      transform: scale(1.06);
+      opacity: 1;
+    }
+  }
+
+  .ludo-pop {
+    animation: ludo-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .ludo-fade-up {
+    animation: ludo-fade-up 0.22s ease-out both;
+  }
+
+  .ludo-fade-in {
+    animation: ludo-fade-in 0.4s ease-out both;
+  }
+
+  /* The "someone's away" note: under the player chips on a phone, in the
+     empty corner of the table on a desktop. */
+  .ludo-away {
+    top: max(3.6rem, calc(env(safe-area-inset-top) + 3.2rem));
+  }
+
+  @media (min-width: 1024px) {
+    .ludo-away {
+      top: auto;
+    }
+  }
+
+  /* The online turn clock in its last seconds. */
+  .ludo-urgent {
+    animation: ludo-urgent 0.8s ease-in-out infinite;
+  }
+
+  @keyframes ludo-urgent {
+    0%,
+    100% {
+      transform: translateY(-50%) scale(1);
+    }
+    50% {
+      transform: translateY(-50%) scale(1.12);
+    }
+  }
+
+  @keyframes ludo-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes ludo-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes ludo-pop {
+    from {
+      transform: scale(0) translateY(-10px);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+  }
+
+  /* The two faces of a cowrie: a card flipped in 3D. */
+  .ludo-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  /* Desktop looks down on the table at a slight angle. */
+  @media (min-width: 1024px) {
+    .ludo-tilt {
+      transform: perspective(1800px) rotateX(9deg);
+      transform-origin: 50% 60%;
+    }
+  }
+
+  /* The menu: the highlight bar runs out to this inset's edge. */
+  .ludo-menu {
+    --menu-inset: 1.25rem;
+  }
+
+  @media (min-width: 1024px) {
+    .ludo-menu {
+      --menu-inset: 5vw;
+    }
+  }
+
+  /* The showcase board behind the menu breathes very slowly. */
+  .ludo-drift {
+    animation: ludo-drift 9s ease-in-out infinite alternate;
+  }
+
+  @keyframes ludo-drift {
+    from {
+      transform: translate3d(0, -6px, 0);
+    }
+    to {
+      transform: translate3d(0, 8px, 0);
+    }
+  }
+
+  .ludo-confetti {
+    animation: ludo-fall linear both;
+  }
+
+  @keyframes ludo-fall {
+    0% {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate3d(var(--drift, 0px), 105vh, 0) rotate(720deg);
+      opacity: 0.85;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rise,
+    .arcade-float,
+    .ludo-glow,
+    .ludo-marker,
+    .ludo-pop,
+    .ludo-fade-up,
+    .ludo-fade-in,
+    .ludo-drift,
+    .ludo-confetti {
+      animation: none;
+    }
+  }
+}
+
+@media (max-width: 1023px) {
+  html {
+    scrollbar-width: none;
+  }
+  body {
+    overscroll-behavior-y: none;
+  }
+  ::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+.scroll-area {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+}
+.scroll-area::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+.scroll-area::-webkit-scrollbar-thumb {
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background-color: rgb(255 255 255 / 0.25);
+}

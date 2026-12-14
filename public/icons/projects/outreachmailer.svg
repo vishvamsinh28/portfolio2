@@ -1,0 +1,9 @@
+<svg width="64" height="64" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">OutreachMailer logo</title>
+  <desc id="desc">A gold app icon with a dark mail envelope and check mark.</desc>
+  <rect width="40" height="40" rx="10" fill="#d4a853"/>
+  <rect x="7" y="13" width="26" height="17" rx="3" fill="#0a0a0b" opacity="0.9"/>
+  <path d="M7 16L20 24L33 16" fill="none" stroke="#d4a853" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="30" cy="11" r="4.5" fill="#d4a853"/>
+  <path d="M28 11L30 13L34 9" fill="none" stroke="#0a0a0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
