@@ -1,6 +1,5 @@
 import { StatusBar } from "@/components/os/status-bar";
 import { Taskbar } from "@/components/os/taskbar";
-import { TopFade } from "@/components/os/top-fade";
 import { Wallpaper } from "@/components/os/wallpaper";
 import { getPosts } from "@/data/blog";
 import { DATA } from "@/data/resume";
@@ -55,7 +54,6 @@ export default function RootLayout({ children }) {
         <main className="mx-auto flex min-h-[100dvh] w-full max-w-6xl flex-col px-4 pb-14 pt-[68px] sm:px-8 lg:pb-24 lg:pt-6">
           <div className="w-full lg:m-auto">{children}</div>
         </main>
-        <TopFade />
         <Taskbar posts={recommended} />
         <Analytics />
       </body>

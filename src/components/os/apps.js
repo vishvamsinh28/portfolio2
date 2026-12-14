@@ -45,8 +45,8 @@ export const START_PINNED = pick(
 /** Pixel home screen: the favourites row above the search bar. */
 export const PIXEL_DOCK = pick("projects", "blogs", "experience", "mail");
 
-/** Pixel home screen: the icon row under the widgets. */
-export const PIXEL_HOME = pick("arcade", "github", "linkedin", "x", "instagram");
+/** Pixel home screen: the icon row under the widgets (same 4-column grid). */
+export const PIXEL_HOME = pick("github", "linkedin", "x", "instagram");
 
 /** Pixel app drawer: everything, alphabetical like the real one. */
 export const DRAWER_APPS = pick(

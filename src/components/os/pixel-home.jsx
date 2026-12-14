@@ -39,7 +39,7 @@ export function PixelHome() {
         if (start == null) return;
         if (start - event.changedTouches[0].clientY > 70) setDrawer("browse");
       }}
-      className="fixed inset-0 flex flex-col bg-[radial-gradient(120%_70%_at_50%_0%,#1b2440_0%,#111318_60%)] px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-12 lg:hidden"
+      className="fixed inset-0 flex flex-col overflow-hidden bg-[radial-gradient(120%_70%_at_50%_0%,#1b2440_0%,#111318_60%)] px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-12 lg:hidden"
     >
       <AtAGlance />
 
@@ -47,7 +47,7 @@ export function PixelHome() {
 
       <MediaWidget />
 
-      <ul className="rise mt-5 grid shrink-0 grid-cols-5 gap-x-2 [animation-delay:140ms]">
+      <ul className="rise mt-5 grid shrink-0 grid-cols-4 gap-x-2 [animation-delay:140ms]">
         {PIXEL_HOME.map((app) => (
           <li key={app.key}>
             <AppTile app={app} />
@@ -55,7 +55,7 @@ export function PixelHome() {
         ))}
       </ul>
 
-      <ul className="rise mt-5 grid shrink-0 grid-cols-4 gap-x-2 px-4 [animation-delay:180ms]">
+      <ul className="rise mt-4 grid shrink-0 grid-cols-4 gap-x-2 [animation-delay:180ms]">
         {PIXEL_DOCK.map((app) => (
           <li key={app.key}>
             <AppTile app={app} hideLabel />

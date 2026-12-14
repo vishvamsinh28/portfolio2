@@ -51,17 +51,17 @@ function Decor({ large = false }) {
 export function RoguefireBanner({ onPlay }) {
   const p = useProgress();
   return (
-    <button type="button" onClick={onPlay} className="group relative block w-full overflow-hidden rounded-[22px] text-left shadow-[0_24px_60px_-28px_rgba(0,0,0,.9)]" style={{ background: GRADIENT }}>
+    <button type="button" onClick={onPlay} className="group relative block w-full overflow-hidden rounded-lg text-left shadow-[inset_0_0_0_1px_rgba(255,255,255,.08),0_8px_20px_rgba(0,0,0,.3)]" style={{ background: GRADIENT }}>
       <Decor />
       <span className="relative flex items-center gap-5 px-8 py-6">
         <RoguefireIcon className="size-14 shadow-[0_10px_26px_-8px_rgba(0,0,0,.6)]" />
         <span className="min-w-0 flex-1">
-          <span className="block text-foot font-semibold uppercase tracking-[0.08em] text-white/65">Arcade · New</span>
-          <span className="mt-0.5 block text-[24px] font-bold tracking-[-0.02em] text-white">RogueFire</span>
+          <span className="block text-[12px] font-semibold text-white/70">Arcade · New</span>
+          <span className="mt-0.5 block text-[22px] font-semibold text-white">RogueFire</span>
           <span className="mt-0.5 block truncate text-subhead text-white/75">Run, gun, dash. A 30-mission pixel campaign, endless runs, online co-op and Warzone.</span>
         </span>
         <span className="shrink-0 text-center">
-          <span className="block rounded-full bg-white px-7 py-1.5 text-subhead font-bold text-black transition-transform group-hover:scale-[1.05]">Play</span>
+          <span className="block rounded-[4px] bg-tint px-7 py-1.5 text-[13px] font-semibold text-on-tint transition-opacity group-hover:opacity-90">Play</span>
           <span className="mt-1 block text-[9px] text-white/60">{p?.done ? `${p.done}/30 missions` : "Free · In-browser"}</span>
         </span>
       </span>
@@ -72,11 +72,11 @@ export function RoguefireBanner({ onPlay }) {
 export function RoguefireCard({ onPlay }) {
   const p = useProgress();
   return (
-    <button type="button" onClick={onPlay} className="relative block w-full overflow-hidden rounded-[28px] text-left shadow-[0_20px_50px_-20px_rgba(0,0,0,.8)] transition-transform duration-200 hover:-translate-y-1 active:scale-[0.99]" style={{ background: GRADIENT }}>
+    <button type="button" onClick={onPlay} className="relative block w-full overflow-hidden rounded-[28px] text-left transition-transform duration-200 active:scale-[0.99]" style={{ background: GRADIENT }}>
       <Decor large />
-      <span className="absolute left-0 top-0 rounded-br-2xl bg-[#ff5d5d] px-4 py-2 text-foot font-bold uppercase tracking-wide text-white">New</span>
+      <span className="absolute left-4 top-4 rounded-lg bg-white/20 px-3 py-1.5 text-cap1 font-medium text-white backdrop-blur">New</span>
       <span className="relative block px-5 pb-6 pt-14">
-        <span className="block text-[30px] font-bold leading-[34px] tracking-[-0.02em] text-white">RogueFire</span>
+        <span className="block text-[30px] font-medium leading-[36px] text-white">RogueFire</span>
         <span className="mt-1.5 block text-subhead text-white/85">Run. Gun. Dash. Bring down the Concord.</span>
       </span>
       <span className="relative flex items-center gap-3 bg-black/25 p-3.5">
@@ -86,7 +86,7 @@ export function RoguefireCard({ onPlay }) {
           <span className="block truncate text-foot text-white/70">Run-and-gun · {p?.done ? `${p.done}/30 done` : "Free"}</span>
         </span>
         <span className="shrink-0 text-center">
-          <span className="block rounded-full bg-white px-5 py-1.5 text-foot font-bold text-black">PLAY</span>
+          <span className="flex h-10 items-center rounded-full bg-tint px-6 text-subhead font-medium text-on-tint">Play</span>
           <span className="mt-1 block text-[9px] text-white/60">Landscape on phones</span>
         </span>
       </span>

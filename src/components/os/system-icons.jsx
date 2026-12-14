@@ -296,10 +296,10 @@ export function StartGlyph({ className }) {
           <stop offset="1" stopColor="#1a8cff" />
         </linearGradient>
       </defs>
-      <rect x="2.5" y="2.5" width="8.6" height="8.6" rx="2.4" fill={`url(#${id.tile})`} />
-      <rect x="12.9" y="2.5" width="8.6" height="8.6" rx="4.3" fill={`url(#${id.tile})`} />
-      <rect x="2.5" y="12.9" width="8.6" height="8.6" rx="2.4" fill={`url(#${id.tile})`} />
-      <rect x="12.9" y="12.9" width="8.6" height="8.6" rx="2.4" fill={`url(#${id.tile})`} />
+      <rect x="2.5" y="2.5" width="8.6" height="8.6" rx="1.2" fill={`url(#${id.tile})`} />
+      <rect x="12.9" y="2.5" width="8.6" height="8.6" rx="1.2" fill={`url(#${id.tile})`} />
+      <rect x="2.5" y="12.9" width="8.6" height="8.6" rx="1.2" fill={`url(#${id.tile})`} />
+      <rect x="12.9" y="12.9" width="8.6" height="8.6" rx="1.2" fill={`url(#${id.tile})`} />
     </svg>
   );
 }

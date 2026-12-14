@@ -1,8 +1,8 @@
 import { NotesApp } from "@/components/apps/notes-app";
+import { TopAppBar } from "@/components/os/top-app-bar";
 import { getPost, getPosts, getPostSlugs } from "@/data/blog";
 import { DATA } from "@/data/resume";
 import { formatDate } from "@/lib/utils";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 export function generateStaticParams() {
@@ -68,18 +68,10 @@ export default async function BlogPost({ params }) {
       />
       <NotesApp posts={posts} initialSlug={post.slug} />
 
-      <div className="mx-auto max-w-2xl lg:hidden">
-        <Link
-          href="/blogs"
-          aria-label="Back to Blogs"
-          className="rise -ml-2 inline-flex size-12 items-center justify-center rounded-full text-ink transition-colors active:bg-white/10"
-        >
-          <svg viewBox="0 0 24 24" className="size-6 fill-current" aria-hidden>
-            <path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z" />
-          </svg>
-        </Link>
+      <TopAppBar title={title} backHref="/blogs" backLabel="Back to Blogs" />
 
-        <h1 className="rise mt-3 text-[30px] font-normal leading-[38px] [animation-delay:60ms] sm:text-[36px] sm:leading-[44px]">
+      <div className="mx-auto max-w-2xl px-1 pt-10 lg:hidden">
+        <h1 className="rise text-[30px] font-normal leading-[38px] [animation-delay:60ms] sm:text-[36px] sm:leading-[44px]">
           {title}
         </h1>
         <p className="rise mt-2 text-subhead text-ink-2 [animation-delay:100ms]">

@@ -62,7 +62,6 @@ function Battery({ battery }) {
 
   return (
     <span className="ml-0.5 flex items-center gap-1 text-[13px]">
-      {percent}%
       <svg viewBox="0 0 10 18" className="h-[15px] w-[9px]">
         <rect x="3" y="0" width="4" height="2" rx=".6" className="fill-current opacity-40" />
         <rect x="0.6" y="1.6" width="8.8" height="15.8" rx="1.8" className="fill-current opacity-30" />
@@ -75,6 +74,7 @@ function Battery({ battery }) {
           className={battery.charging ? "fill-[#7fd1ae]" : "fill-current"}
         />
       </svg>
+      {percent}%
     </span>
   );
 }

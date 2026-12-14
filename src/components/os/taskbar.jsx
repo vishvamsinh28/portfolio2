@@ -2,6 +2,7 @@
 
 import { isOn, START_PINNED, TASKBAR_APPS } from "@/components/os/apps";
 import { FluentIcon, Glyph, StartGlyph } from "@/components/os/system-icons";
+import { CalendarFlyout, QuickSettings, useDismiss } from "@/components/os/tray-flyouts";
 import { useBattery } from "@/components/os/use-system-status";
 import { DATA } from "@/data/resume";
 import { cn } from "@/lib/utils";
@@ -9,20 +10,34 @@ import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
  * The Windows 11 taskbar: centred Start, Search and pinned apps with the
- * running-app pill, the system tray and clock on the right. Desktop only —
- * phones get the Pixel home screen instead.
+ * running-app pill; hidden icons, Quick Settings, clock and notifications
+ * on the right. Desktop only — phones get the Pixel home screen instead.
  */
 export function Taskbar({ posts = [] }) {
   const pathname = usePathname();
-  const [startOpen, setStartOpen] = useState(false);
+  const battery = useBattery();
+  const [panel, setPanel] = useState(null); // null | start | quick | calendar
   const [focusSearch, setFocusSearch] = useState(false);
+  const [settings, setSettings] = useState({
+    wifi: true,
+    bluetooth: true,
+    airplane: false,
+    saver: false,
+    night: false,
+    access: false,
+    brightness: 100,
+    volume: 60,
+  });
 
-  // Navigating anywhere closes Start, like launching an app does.
-  useEffect(() => setStartOpen(false), [pathname]);
+  const close = useCallback(() => setPanel(null), []);
+  const toggle = (name) => setPanel((open) => (open === name ? null : name));
+
+  // Navigating anywhere closes whatever is open, like launching an app.
+  useEffect(() => setPanel(null), [pathname]);
 
   // The Windows key on its own toggles Start (only on Windows, so a Mac's
   // ⌘ never does anything surprising).
@@ -33,7 +48,10 @@ export function Taskbar({ posts = [] }) {
       alone = event.key === "Meta";
     };
     const up = (event) => {
-      if (event.key === "Meta" && alone) setStartOpen((open) => !open);
+      if (event.key === "Meta" && alone) {
+        setFocusSearch(true);
+        setPanel((open) => (open === "start" ? null : "start"));
+      }
       alone = false;
     };
     window.addEventListener("keydown", down);
@@ -44,11 +62,6 @@ export function Taskbar({ posts = [] }) {
     };
   }, []);
 
-  const openStart = (withSearch) => {
-    setFocusSearch(withSearch);
-    setStartOpen((open) => !open || withSearch);
-  };
-
   const activeKey = (() => {
     if (/^\/work\//.test(pathname)) return "projects";
     return TASKBAR_APPS.find((app) => isOn(pathname, app.href))?.key;
@@ -56,14 +69,33 @@ export function Taskbar({ posts = [] }) {
 
   return (
     <>
+      {/* Brightness and Night light really do tint the screen. */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-[200] hidden bg-black lg:block"
+        style={{ opacity: ((100 - settings.brightness) / 100) * 0.6 }}
+      />
+      {settings.night && (
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-0 z-[200] hidden bg-[#ff8a1f] opacity-20 mix-blend-multiply lg:block"
+        />
+      )}
+
       <AnimatePresence>
-        {startOpen && (
-          <StartMenu
-            posts={posts}
-            autoFocus={focusSearch}
-            onClose={() => setStartOpen(false)}
+        {panel === "start" && (
+          <StartMenu key="start" posts={posts} autoFocus={focusSearch} onClose={close} />
+        )}
+        {panel === "quick" && (
+          <QuickSettings
+            key="quick"
+            settings={settings}
+            setSettings={setSettings}
+            battery={battery}
+            onClose={close}
           />
         )}
+        {panel === "calendar" && <CalendarFlyout key="calendar" onClose={close} />}
       </AnimatePresence>
 
       <footer className="acrylic fixed inset-x-0 bottom-0 z-[55] hidden h-12 items-center !shadow-[inset_0_1px_0_rgba(255,255,255,.08)] lg:flex">
@@ -72,8 +104,11 @@ export function Taskbar({ posts = [] }) {
         <nav aria-label="Taskbar" className="flex h-full items-center gap-1">
           <TaskButton
             label="Start"
-            onClick={() => openStart(false)}
-            pressed={startOpen}
+            onClick={() => {
+              setFocusSearch(false);
+              toggle("start");
+            }}
+            pressed={panel === "start"}
             data-start-toggle
           >
             <StartGlyph className="size-6" />
@@ -82,33 +117,78 @@ export function Taskbar({ posts = [] }) {
           <button
             type="button"
             data-start-toggle
-            onClick={() => openStart(true)}
+            onClick={() => {
+              setFocusSearch(true);
+              setPanel("start");
+            }}
             className="mx-1 flex h-8 w-[200px] items-center gap-2.5 rounded-full bg-white/[0.06] px-3 text-[13px] text-white/70 shadow-[inset_0_0_0_1px_rgba(255,255,255,.07)] transition-colors hover:bg-white/[0.1]"
           >
             <SearchGlyph className="size-4" />
             Search
           </button>
 
-          {TASKBAR_APPS.map((app) => (
-            <TaskButton
-              key={app.key}
-              href={app.href}
-              label={app.title}
-              active={activeKey === app.key}
-            >
-              <FluentIcon name={app.icon} className="size-7" />
-            </TaskButton>
-          ))}
+          {TASKBAR_APPS.map((app) => {
+            const active = activeKey === app.key;
+            return (
+              <TaskButton
+                key={app.key}
+                // Clicking the app that's already open minimises it.
+                href={active ? "/" : app.href}
+                label={app.title}
+                active={active}
+              >
+                <FluentIcon name={app.icon} className="size-7" />
+              </TaskButton>
+            );
+          })}
         </nav>
 
-        <div className="flex flex-1 items-center justify-end gap-0.5 pr-2">
-          <Tray />
-          <Clock />
+        <div className="flex h-full flex-1 items-center justify-end gap-0.5 pr-0.5">
+          <span
+            aria-hidden
+            className="flex h-10 w-7 items-center justify-center rounded-[4px] text-white transition-colors hover:bg-white/[0.08]"
+          >
+            <svg viewBox="0 0 12 8" className="h-2 w-3 fill-none stroke-current" strokeWidth="1.200" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m1.500 6.500 4.500-4.500 4.500 4.500" />
+            </svg>
+          </span>
+
+          <button
+            type="button"
+            data-quick-toggle
+            aria-label="Quick settings"
+            aria-expanded={panel === "quick"}
+            onClick={() => toggle("quick")}
+            className={cn(
+              "flex h-10 items-center gap-2.5 rounded-[4px] px-2.5 text-white transition-colors hover:bg-white/[0.08]",
+              panel === "quick" && "bg-white/[0.06]",
+            )}
+          >
+            <Tray battery={battery} settings={settings} />
+          </button>
+
+          <button
+            type="button"
+            data-calendar-toggle
+            aria-label="Date and time"
+            aria-expanded={panel === "calendar"}
+            onClick={() => toggle("calendar")}
+            className={cn(
+              "flex h-10 items-center gap-2.5 rounded-[4px] pl-2.5 pr-2 text-white transition-colors hover:bg-white/[0.08]",
+              panel === "calendar" && "bg-white/[0.06]",
+            )}
+          >
+            <Clock />
+            <svg viewBox="0 0 16 16" aria-hidden className="size-4 fill-none stroke-current" strokeWidth="1.100" strokeLinejoin="round">
+              <path d="M8 2a4 4 0 0 0-4 4v2.600L2.800 11v.800h10.400V11L12 8.600V6a4 4 0 0 0-4-4zM6.500 13.300a1.600 1.600 0 0 0 3 0" />
+            </svg>
+          </button>
+
           {/* "Show desktop" sliver */}
           <Link
             href="/"
             aria-label="Show desktop"
-            className="ml-1 h-9 w-1.5 border-l border-white/15 transition-colors hover:bg-white/10"
+            className="ml-1 h-full w-1.5 border-l border-white/15 transition-colors hover:bg-white/10"
           />
         </div>
       </footer>
@@ -178,20 +258,7 @@ function StartMenu({ posts, autoFocus, onClose }) {
     if (autoFocus) inputRef.current?.focus();
   }, [autoFocus]);
 
-  useEffect(() => {
-    const onKey = (event) => event.key === "Escape" && onClose();
-    const onDown = (event) => {
-      if (panelRef.current?.contains(event.target)) return;
-      if (event.target.closest?.("[data-start-toggle]")) return;
-      onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", onDown);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pointerdown", onDown);
-    };
-  }, [onClose]);
+  useDismiss(panelRef, "data-start-toggle", onClose);
 
   const q = query.trim().toLowerCase();
   const apps = START_PINNED.filter((app) => !q || app.title.toLowerCase().includes(q));
@@ -307,39 +374,47 @@ function StartMenu({ posts, autoFocus, onClose }) {
 /* Tray and clock                                                    */
 /* ---------------------------------------------------------------- */
 
-function Tray() {
-  const battery = useBattery();
-
+function Tray({ battery, settings }) {
   return (
-    <span
-      aria-hidden
-      className="flex h-10 items-center gap-2.5 rounded-[4px] px-2.5 text-white transition-colors hover:bg-white/[0.08]"
-    >
-      <svg viewBox="0 0 20 16" className="h-4 w-[18px] fill-current">
-        <path d="M10 15.2 7.6 12.6a3.4 3.4 0 0 1 4.8 0z" />
-        <path opacity=".95" d="M10 8.4a6.4 6.4 0 0 1 4.5 1.8l-1.1 1.2A4.8 4.8 0 0 0 10 10a4.8 4.8 0 0 0-3.4 1.4L5.5 10.2A6.4 6.4 0 0 1 10 8.4z" />
-        <path opacity=".95" d="M10 4.6c2.8 0 5.3 1.1 7.2 2.9l-1.1 1.2A8.7 8.7 0 0 0 10 6.2a8.7 8.7 0 0 0-6.1 2.5L2.8 7.5A10.3 10.3 0 0 1 10 4.6z" />
-        <path opacity=".95" d="M10 .8c3.9 0 7.4 1.5 10 4l-1.1 1.2A12.6 12.6 0 0 0 10 2.4 12.6 12.6 0 0 0 1.1 6L0 4.8A14.2 14.2 0 0 1 10 .8z" />
-      </svg>
-      <svg viewBox="0 0 20 16" className="h-4 w-[18px] fill-none stroke-current" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round">
-        <path d="M2.5 6h3l4-3.2v10.4l-4-3.2h-3z" />
-        <path d="M12.5 5.5a3.6 3.6 0 0 1 0 5M14.8 3.4a6.6 6.6 0 0 1 0 9.2" />
-      </svg>
-      {battery && (
-        <svg viewBox="0 0 24 14" className="h-[14px] w-6">
-          <rect x=".75" y=".75" width="19.5" height="12.5" rx="3" fill="none" stroke="currentColor" strokeWidth="1.4" />
-          <rect
-            x="2.6"
-            y="2.6"
-            width={Math.max(1.5, Math.round(battery.level * 15.8 * 10) / 10)}
-            height="8.8"
-            rx="1.4"
-            fill={battery.charging ? "#6ccb5f" : "currentColor"}
-          />
-          <path d="M21.8 5v4a1.6 1.6 0 0 0 0-4z" fill="currentColor" />
+    <>
+      {settings.airplane ? (
+        <svg viewBox="0 0 20 20" aria-hidden className="size-[17px] fill-current">
+          <path d="M11 3.500v4.700l6 3.300v1.600l-6-1.800v3.200l1.800 1.300V17L10 16.200 7.200 17v-1.200L9 14.500v-3.200l-6 1.800v-1.600l6-3.300V3.500a1 1 0 0 1 2 0z" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 20 16" aria-hidden className="h-4 w-[18px] fill-current" opacity={settings.wifi ? 1 : 0.4}>
+          <path d="M10 15.200 7.600 12.600a3.400 3.400 0 0 1 4.800 0z" />
+          <path d="M10 8.400a6.400 6.400 0 0 1 4.500 1.800l-1.100 1.200A4.800 4.800 0 0 0 10 10a4.800 4.800 0 0 0-3.400 1.400L5.500 10.200A6.400 6.400 0 0 1 10 8.400z" />
+          <path d="M10 4.600c2.800 0 5.300 1.100 7.200 2.900l-1.100 1.200A8.700 8.700 0 0 0 10 6.200a8.700 8.700 0 0 0-6.100 2.500L2.800 7.500A10.300 10.300 0 0 1 10 4.600z" />
+          <path d="M10 .800c3.900 0 7.400 1.500 10 4l-1.100 1.200A12.600 12.600 0 0 0 10 2.400 12.600 12.600 0 0 0 1.100 6L0 4.800A14.200 14.200 0 0 1 10 .800z" />
         </svg>
       )}
-    </span>
+      <svg viewBox="0 0 20 16" aria-hidden className="h-4 w-[18px] fill-none stroke-current" strokeWidth="1.500" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M2.500 6h3l4-3.200v10.400l-4-3.200h-3z" />
+        {settings.volume === 0 ? (
+          <path d="m13 6 4 4M17 6l-4 4" />
+        ) : (
+          <>
+            <path d="M12.500 5.500a3.600 3.600 0 0 1 0 5" />
+            {settings.volume > 50 && <path d="M14.800 3.400a6.600 6.600 0 0 1 0 9.200" />}
+          </>
+        )}
+      </svg>
+      {battery && (
+        <svg viewBox="0 0 24 14" aria-hidden className="h-[14px] w-6">
+          <rect x=".75" y=".75" width="19.500" height="12.500" rx="3" fill="none" stroke="currentColor" strokeWidth="1.400" />
+          <rect
+            x="2.600"
+            y="2.600"
+            width={Math.max(1.5, Math.round(battery.level * 15.8 * 10) / 10)}
+            height="8.800"
+            rx="1.400"
+            fill={battery.charging ? "#6ccb5f" : "currentColor"}
+          />
+          <path d="M21.800 5v4a1.600 1.600 0 0 0 0-4z" fill="currentColor" />
+        </svg>
+      )}
+    </>
   );
 }
 
@@ -355,7 +430,7 @@ function Clock() {
 
   return (
     <span
-      className="flex h-10 flex-col items-end justify-center rounded-[4px] px-2.5 text-right text-[12px] leading-[16px] text-white tabular-nums transition-colors hover:bg-white/[0.08]"
+      className="flex flex-col items-end text-right text-[12px] leading-[16px] tabular-nums"
       suppressHydrationWarning
     >
       {now && (

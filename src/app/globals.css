@@ -103,6 +103,69 @@
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
   }
 
+  /* Fluent slider: accent fill up to the thumb, ringed round thumb. */
+  .fluent-slider {
+    appearance: none;
+    height: 20px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .fluent-slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      to right,
+      hsl(var(--tint)) var(--fill),
+      rgb(255 255 255 / 0.55) var(--fill)
+    );
+  }
+
+  .fluent-slider::-moz-range-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      to right,
+      hsl(var(--tint)) var(--fill),
+      rgb(255 255 255 / 0.55) var(--fill)
+    );
+  }
+
+  .fluent-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -7px;
+    border-radius: 9999px;
+    background: hsl(var(--tint));
+    border: 4px solid #454545;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25);
+  }
+
+  .fluent-slider::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background: hsl(var(--tint));
+    border: 4px solid #454545;
+  }
+
+  /* A window opening: Windows' quick scale-and-fade. */
+  .window-open {
+    animation: window-open 0.18s cubic-bezier(0.1, 0.9, 0.2, 1) both;
+  }
+
+  @keyframes window-open {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
   .home-label {
     text-shadow: 0 1px 3px rgb(0 0 0 / 0.45);
   }
@@ -348,6 +411,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .rise,
+    .window-open,
     .arcade-float,
     .ludo-glow,
     .ludo-marker,

@@ -13,22 +13,17 @@ const VIEWS = ["Day", "Week", "Month", "Year"];
  */
 export function ExperienceApp() {
   return (
-    <AppWindow title="Experience" icon="experience" className="flex-col">
+    <AppWindow title="Experience" icon="experience">
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Command bar */}
         <div className="flex h-12 shrink-0 items-center gap-1 px-4" aria-hidden>
-          <span className="flex h-8 items-center gap-2 rounded-[4px] bg-tint px-3 text-[13px] font-semibold text-on-tint">
-            <PlusGlyph />
-            New event
-          </span>
-          <span className="mx-2 h-5 w-px bg-white/10" />
           <span className="flex size-8 items-center justify-center rounded-[4px] text-ink-2 hover:bg-white/[0.06]">
             <ChevronGlyph dir="left" />
           </span>
           <span className="flex size-8 items-center justify-center rounded-[4px] text-ink-2 hover:bg-white/[0.06]">
             <ChevronGlyph dir="right" />
           </span>
-          <span className="ml-2 text-[20px] font-semibold">December 2026</span>
+          <span className="ml-2 text-[20px] font-semibold">2023 – 2026</span>
 
           <span className="ml-auto flex h-8 items-center gap-1">
             {VIEWS.map((view) => (
@@ -74,14 +69,6 @@ export function ExperienceApp() {
 }
 
 /* --- command bar glyphs ------------------------------------------ */
-
-function PlusGlyph() {
-  return (
-    <svg viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current" strokeWidth="1.6" strokeLinecap="round">
-      <path d="M8 2.5v11M2.5 8h11" />
-    </svg>
-  );
-}
 
 function ChevronGlyph({ dir }) {
   return (

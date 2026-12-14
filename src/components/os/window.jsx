@@ -19,7 +19,7 @@ export function AppWindow({ title, icon, onClose, className, children }) {
   return (
     <div
       className={cn(
-        "fixed inset-x-0 bottom-12 top-0 z-[60] hidden flex-col bg-paper text-ink lg:flex",
+        "window-open fixed inset-x-0 bottom-12 top-0 z-[60] hidden flex-col bg-paper text-ink lg:flex",
         className,
       )}
     >
