@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
  */
 
 const PANEL =
-  "acrylic fixed bottom-[60px] right-3 z-[56] hidden overflow-hidden rounded-lg !bg-[#242424]/95 text-white !shadow-[inset_0_0_0_1px_rgba(255,255,255,.08),0_32px_64px_rgba(0,0,0,.5)] lg:block";
+  "acrylic fixed bottom-[60px] right-3 z-[70] hidden overflow-hidden rounded-lg !bg-[#242424]/95 text-white !shadow-[inset_0_0_0_1px_rgba(255,255,255,.08),0_32px_64px_rgba(0,0,0,.5)] lg:block";
 
 const MOTION = {
   initial: { opacity: 0, y: 24 },

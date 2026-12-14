@@ -291,7 +291,7 @@ function StartMenu({ posts, autoFocus, onClose, onLock }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 40, transition: { duration: 0.12 } }}
       transition={{ type: "spring", stiffness: 420, damping: 36 }}
-      className="acrylic fixed bottom-[60px] left-1/2 z-[56] hidden w-[640px] overflow-hidden rounded-lg !bg-[#242424]/90 text-white !shadow-[inset_0_0_0_1px_rgba(255,255,255,.08),0_32px_64px_rgba(0,0,0,.5)] lg:block"
+      className="acrylic fixed bottom-[60px] left-1/2 z-[70] hidden w-[640px] overflow-hidden rounded-lg !bg-[#242424]/90 text-white !shadow-[inset_0_0_0_1px_rgba(255,255,255,.08),0_32px_64px_rgba(0,0,0,.5)] lg:block"
       style={{ x: "-50%" }}
     >
       <div className="px-8 pt-7">
